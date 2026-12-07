@@ -8,12 +8,7 @@ type Pick = { day: string; recipe_id: string; reason: string };
 export type ChatTurn = { role: "user" | "assistant"; text: string; plan?: Pick[]; used?: boolean };
 
 const KEY = "mealChat";
-const STARTERS = [
-  "Plan dinners for this week",
-  "5 quick weeknight dinners",
-  "A meatless week",
-  "Use up what's in my fridge: ",
-];
+const STARTERS = ["Plan my week", "5 quick dinners", "No meat this week"];
 
 const load = (): ChatTurn[] => { try { return JSON.parse(sessionStorage.getItem(KEY) || "[]"); } catch { return []; } };
 const keep = (t: ChatTurn[]) => { try { sessionStorage.setItem(KEY, JSON.stringify(t)); } catch { /* private mode */ } };
@@ -62,14 +57,14 @@ export default function MealChat() {
     setTurns([...next, { role: "assistant", text: got.reply, plan: got.plan?.length ? got.plan : undefined }]);
   }
 
-  function use(i: number, replace: boolean) {
+  function use(i: number, replace = true) {
     const t = turns[i];
     if (!t.plan) return;
     const add = t.plan.filter((p) => s.recipeMap.has(p.recipe_id))
       .map((p) => ({ id: uid(), recipe_id: p.recipe_id, day: p.day, servings: Number(s.recipeMap.get(p.recipe_id)?.servings) || null }));
     s.setPlan([...mergePlan(s.plan, t.plan, replace), ...add]);
     setTurns(turns.map((x, j) => (j === i ? { ...x, used: true } : x)));
-    s.toast(replace ? "Meal plan updated" : "Added to your week");
+    s.toast("Meal plan updated");
   }
 
   const order = (p: Pick[]) => [...p].sort((a, b) => DAYS.indexOf(a.day) - DAYS.indexOf(b.day));
@@ -78,13 +73,12 @@ export default function MealChat() {
   return (
     <div className="day ai-plan meal-chat">
       <div className="chat-head">
-        <span className="label" style={{ margin: 0 }}>✨ Make me a meal plan</span>
+        <span className="label" style={{ margin: 0 }}>✨ Ask AI to plan</span>
         {turns.length > 0 && <button className="iconbtn" disabled={busy} onClick={() => { setTurns([]); setErr(""); }}>New chat</button>}
       </div>
       {!turns.length && <>
-        <p className="muted small" style={{ margin: 0 }}>Tell the AI what you're in the mood for, how many meals you need, or anything to avoid. It plans from your recipes, and you can keep chatting to change it.</p>
         <div className="chips">{STARTERS.map((t) => (
-          <button key={t} className="chip" disabled={busy} onClick={() => (t.endsWith(": ") ? (setText(t), inputRef.current?.focus()) : send(t))}>{t.replace(/: $/, "…")}</button>
+          <button key={t} className="chip" disabled={busy} onClick={() => send(t)}>{t}</button>
         ))}</div>
       </>}
       {turns.length > 0 && <div className="chat-log" aria-live="polite">
@@ -96,16 +90,13 @@ export default function MealChat() {
                 const r = s.recipeMap.get(p.recipe_id);
                 return (
                   <div className="chat-pick" key={k}>
-                    <strong>{p.day}</strong>
-                    <span>{r ? <a href={"#/r/" + r.id}>{r.title}</a> : "?"}<span className="muted small"> · {p.reason}</span></span>
+                    <strong>{p.day === "Anytime" ? "Any" : p.day.slice(0, 3)}</strong>
+                    {r ? <a href={"#/r/" + r.id}>{r.title}</a> : "?"}
                   </div>
                 );
               })}
-              {t.used ? <p className="muted small" style={{ margin: 0 }}>✓ Added to your week below</p> : i === lastPlan && (
-                <div className="btns">
-                  <button className="btn primary small" disabled={busy} onClick={() => use(i, true)}>Use this plan</button>
-                  {s.plan.length > 0 && <button className="btn small" disabled={busy} onClick={() => use(i, false)}>Add to what I have</button>}
-                </div>
+              {t.used ? <p className="muted small" style={{ margin: 0 }}>✓ Added to your week</p> : i === lastPlan && (
+                <button className="btn primary small" disabled={busy} onClick={() => use(i, true)}>Use this plan</button>
               )}
             </div>}
           </div>
@@ -119,7 +110,7 @@ export default function MealChat() {
         <textarea id="mealChatIn" ref={inputRef} rows={2} value={text} maxLength={1000} disabled={busy}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(text); } }}
-          placeholder={turns.length ? "e.g. swap Tuesday for something lighter" : "e.g. Plan 4 dinners, no fish, something with chicken"} />
+          placeholder={turns.length ? "Change anything? e.g. swap Tuesday" : "What should I plan? e.g. 4 dinners, no fish"} />
         <button className="btn primary" disabled={busy || !text.trim()}>{busy ? "…" : "Send"}</button>
       </form>
       {hasFriendRecipes && <label className="checkrow small"><input type="checkbox" checked={friends} onChange={(e) => setFriends(e.target.checked)} /> Include recipes friends shared with me</label>}

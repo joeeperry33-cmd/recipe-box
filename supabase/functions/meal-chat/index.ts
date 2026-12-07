@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
     .map((p) => `${p.day}: ${keyOf.get(p.recipe_id)} (${titleOf.get(p.recipe_id)})`).join("\n");
 
   const today = new Date().toLocaleDateString("en-US", { weekday: "long", timeZone: "America/Los_Angeles" });
-  const system = `You are the meal-planning helper inside Recipe Box, a personal recipe app. The person chats with you to plan meals. Be warm, brief and practical: a few short sentences, no Markdown headings or tables.
+  const system = `You are the meal-planning helper inside Recipe Box, a personal recipe app. The person chats with you to plan meals. Be warm and very brief: one or two short sentences, plain text, no lists (the app shows the plan itself).
 
 When the person asks for a plan, or asks to change one, put the meals in "plan", choosing only from their recipes listed below by key, and say a line about the week in "reply". Unless they say otherwise: plan one dinner per day for the whole week (Monday to Sunday), use each recipe at most once, aim for variety (proteins, cuisines, cooking methods), keep weeknights quicker and weekends bigger, lean toward favorites and highly rated recipes, prefer mains, soups and salads, and pair recipes that share fresh ingredients so less goes to waste. If they ask for several meals a day, or for specific days only, do that; use "Anytime" for meals with no day. When changing a plan, return the whole updated plan and keep everything they didn't ask to change.
 
@@ -99,9 +99,9 @@ ${lines}`;
   const schema = {
     type: "object", additionalProperties: false, required: ["reply", "plan"],
     properties: {
-      reply: { type: "string", description: "your chat reply to the person, a few short sentences" },
+      reply: { type: "string", description: "your reply, one or two short sentences" },
       plan: { type: "array", description: "the proposed meals; empty if this reply is not a plan", items: { type: "object", additionalProperties: false, required: ["day", "key", "reason"],
-        properties: { day: { type: "string", enum: DAYS }, key: { type: "string", description: "the recipe's key, like r12" }, reason: { type: "string", description: "a few words on why it fits" } } } },
+        properties: { day: { type: "string", enum: DAYS }, key: { type: "string", description: "the recipe's key, like r12" }, reason: { type: "string", description: "three to five words on why it fits" } } } },
     },
   };
 
