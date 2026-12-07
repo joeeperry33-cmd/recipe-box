@@ -193,3 +193,7 @@ export function cleanAiRecipe(d: Record<string, unknown>): Omit<Recipe, "id" | "
     copied_from: null,
   };
 }
+
+/** Things most kitchens already have, so the list can offer to check them off in one tap. */
+const STAPLE = /^(kosher |sea |table |fine )?salt( and (black )?pepper)?$|^(freshly ground |ground )?(black )?pepper(corns)?$|^water$|^(ice|ice cubes)$|^(extra[- ]virgin )?olive oil$|^(vegetable|canola|cooking|neutral) oil$|^(nonstick )?cooking spray$|^(unsalted |salted )?butter$|^(all[- ]purpose |plain )?flour$|^(granulated |white |brown |light brown |dark brown |powdered )?sugar$|^baking (soda|powder)$|^(pure )?vanilla( extract)?$|^(garlic|onion|chili) powder$|^(dried )?(oregano|thyme|basil)$|^(ground )?(cumin|cinnamon|paprika)$|^(red pepper flakes|crushed red pepper)$|^(white |apple cider |red wine )?vinegar$|^(soy sauce|ketchup|honey|cornstarch)$|^(yellow |dijon )?mustard$/i;
+export const isStaple = (name: string) => STAPLE.test(name.trim().replace(/,.*$/, "").replace(/\s+/g, " "));

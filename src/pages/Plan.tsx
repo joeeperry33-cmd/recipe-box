@@ -4,6 +4,7 @@ import { useStore } from "../lib/store";
 import { go } from "../App";
 import Roulette from "../components/Roulette";
 import MealChat from "../components/MealChat";
+import { downloadPlanPdf } from "../lib/pdf";
 
 export default function Plan() {
   const s = useStore();
@@ -29,6 +30,7 @@ export default function Plan() {
         <div><h2>This week's meals</h2><p className="muted" style={{ margin: "4px 0 0" }}>Pick recipes for each day, then build one shopping list for all of them.</p></div>
         <div className="btns">
           <button className="btn primary" disabled={!entries.length} onClick={makeList}>Make shopping list</button>
+          {entries.length > 0 && <button className="btn" onClick={() => downloadPlanPdf(entries, s.recipeMap, s.list.length ? s.list : buildList(entries, s.recipeMap, [])).catch(() => s.toast("Couldn't make the PDF. Try again."))}>Download PDF</button>}
           {entries.length > 0 && <button className="btn" onClick={() => s.setPlan([])}>Clear week</button>}
           <Roulette pool={s.recipes} label="🎲 Can't decide?" />
         </div>
