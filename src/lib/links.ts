@@ -1,7 +1,8 @@
 import { supabase } from "./supabase";
+import { siteOrigin } from "./native";
 
 export const APP_NAME = "Recipe Box";
-export const linkUrl = (token: string) => `${location.origin}/#/s/${token}`;
+export const linkUrl = (token: string) => `${siteOrigin}/#/s/${token}`;
 
 /** Returns the share link for one of your recipes, making it the first time. */
 export async function recipeLink(recipeId: string): Promise<string | null> {

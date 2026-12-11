@@ -1,3 +1,4 @@
+import { siteOrigin } from "../lib/native";
 import { saveCopy } from "../lib/copy";
 import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
@@ -103,6 +104,15 @@ export default function Friends() {
     const problem = await turnOnPush();
     s.toast(problem ?? "Notifications are on"); setPush(await pushState());
   }
+  const [deleting, setDeleting] = useState(false);
+  async function deleteAccount() {
+    if (!window.confirm("Delete your account and everything in it? This can't be undone.")) return;
+    setDeleting(true);
+    const { error } = await supabase.functions.invoke("friends", { body: { action: "delete_account", confirm: "DELETE" } });
+    setDeleting(false);
+    if (error) { s.toast("Couldn't delete your account. Try again."); return; }
+    await supabase.auth.signOut();
+  }
   async function remove(id: string, toast: string) { await supabase.from("friendships").delete().eq("id", id); s.toast(toast); s.reload(); }
   async function setShareBox(v: boolean) {
     const { data, error } = await supabase.from("profiles").update({ share_box: v }).eq("id", myId).select().single();
@@ -132,7 +142,7 @@ export default function Friends() {
             `Join me on ${APP_NAME}`,
             `Hi!\n\nI'd like to share recipes with you on ${APP_NAME}.\n\n` +
             (msg === RESULT.sent ? "I sent you a friend request. Open the app, go to the Friends tab, and tap Accept.\n\n" : msg === RESULT.invited ? "You should get an invite email from the app. Open it, pick a password, and my friend request will be on your Friends tab.\n\n" : "Make a free account with this email address, then I can add you as a friend.\n\n") +
-            `Get the app here:\n${location.origin}/#/install\n\n${nameOf(s.me)}`, sentTo)}>Email them a heads-up</button></div>}
+            `Get the app here:\n${siteOrigin}/#/install\n\n${nameOf(s.me)}`, sentTo)}>Email them a heads-up</button></div>}
         </div>}
       </form>
 
@@ -242,8 +252,8 @@ export default function Friends() {
 
       <div className="day"><span className="label" style={{ margin: 0 }}>Invite people</span>
         <p className="muted small" style={{ margin: 0 }}>Send this link. It shows them how to install the app on their phone.</p>
-        <div className="addrow"><input readOnly value={location.origin + "/#/install"} onFocus={(e) => e.target.select()} aria-label="Install link" />
-          <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(location.origin + "/#/install"); s.toast("Install link copied"); } catch { s.toast("Couldn't copy on this device."); } }}>Copy link</button></div>
+        <div className="addrow"><input readOnly value={siteOrigin + "/#/install"} onFocus={(e) => e.target.select()} aria-label="Install link" />
+          <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(siteOrigin + "/#/install"); s.toast("Install link copied"); } catch { s.toast("Couldn't copy on this device."); } }}>Copy link</button></div>
       </div>
 
       <h2 style={{ marginTop: 12 }}>Your account</h2>
@@ -257,6 +267,9 @@ export default function Friends() {
       </form>
       <p className="muted small" style={{ margin: 0 }}>Signed in as {s.session!.user.email}</p>
       <div><button className="btn" onClick={() => supabase.auth.signOut()}>Sign out</button></div>
+      <div className="day"><span className="label" style={{ margin: 0 }}>Delete account</span>
+        <p className="muted small" style={{ margin: 0 }}>Deletes your account, recipes, photos, plans, lists and posts for good. Copies friends saved to their own boxes stay theirs.</p>
+        <div className="btns"><button className="btn ghost" disabled={deleting} onClick={deleteAccount}>{deleting ? "Deleting…" : "Delete my account"}</button></div></div>
     </div>
   );
 }

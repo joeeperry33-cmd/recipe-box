@@ -1,3 +1,4 @@
+import { isNative, shareFile } from "./native";
 import { AISLES, DAYS, amountText, type ListItem, type PlanEntry, type Recipe } from "./recipes";
 
 // The built-in PDF fonts only cover basic Latin, so swap the fraction glyphs and other symbols for plain text.
@@ -49,5 +50,6 @@ export async function downloadPlanPdf(plan: PlanEntry[], recipes: Map<string, Re
       }
     }
   }
-  doc.save("meal-plan.pdf");
+  if (isNative) await shareFile("meal-plan.pdf", doc.output("datauristring").split(",")[1], "Meal plan");
+  else doc.save("meal-plan.pdf");
 }

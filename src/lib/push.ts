@@ -1,9 +1,11 @@
 import { supabase } from "./supabase";
 import { isInstalled, isIos } from "./install";
+import { isNative } from "./native";
 
 export type PushState = "unsupported" | "needs-install" | "blocked" | "off" | "on";
 
 export async function pushState(): Promise<PushState> {
+  if (isNative) return "unsupported"; // web push does not work inside the store apps (yet)
   if (isIos && !isInstalled()) return "needs-install"; // iPhones only allow notifications for apps on the home screen
   if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return "unsupported";
   if (Notification.permission === "denied") return "blocked";
