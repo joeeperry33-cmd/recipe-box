@@ -1,4 +1,4 @@
-package app.reciperolodex;
+package app.passthespoon;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

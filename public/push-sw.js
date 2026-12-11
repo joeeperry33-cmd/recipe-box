@@ -1,6 +1,6 @@
 // Phone notifications (loaded by the app's service worker).
 self.addEventListener("push", (event) => {
-  let msg = { title: "Recipe Box", body: "", url: "/" };
+  let msg = { title: "Pass the Spoon", body: "", url: "/" };
   try { msg = { ...msg, ...event.data.json() }; } catch { /* plain text */ }
   event.waitUntil(self.registration.showNotification(msg.title, {
     body: msg.body, icon: "/icon-192.png", badge: "/icon-192.png", data: { url: msg.url }, tag: msg.url,

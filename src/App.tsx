@@ -46,7 +46,7 @@ export default function App() {
   if (!s.session) {
     if (page === "s" && id && !wantLogin) return (
       <>
-        <header className="top no-print"><div className="wrap"><div className="row"><span className="brand"><span className="tab-mark" aria-hidden="true" />Recipe Box</span></div></div></header>
+        <header className="top no-print"><div className="wrap"><div className="row"><span className="brand"><span className="tab-mark" aria-hidden="true" />Pass the Spoon</span></div></div></header>
         <main className="wrap"><SharedRecipe token={id} onSignIn={() => setWantLogin(true)} /></main>
       </>
     );
@@ -92,7 +92,7 @@ export default function App() {
       <header className="top no-print">
         <div className="wrap">
           <div className="row">
-            <a className="brand" href="#/"><span className="tab-mark" aria-hidden="true" />Recipe Box</a>
+            <a className="brand" href="#/"><span className="tab-mark" aria-hidden="true" />Pass the Spoon</a>
             <div className="spacer" />
             <a className="btn primary small" href="#/add">+ Add recipe</a>
           </div>

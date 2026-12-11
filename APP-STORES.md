@@ -1,8 +1,8 @@
-# Recipe Box in the App Store and Google Play
+# Pass the Spoon in the App Store and Google Play
 
 The phone apps are the same web app, packaged with [Capacitor](https://capacitorjs.com). The built site (`dist/`) ships inside the app, and it talks to the same Supabase backend as www.reciperolodex.app.
 
-- `capacitor.config.ts`: app id `app.reciperolodex`, name "Recipe Box"
+- `capacitor.config.ts`: app id `app.passthespoon`, name "Pass the Spoon"
 - `android/`: Android Studio project
 - `ios/`: Xcode project (Swift Package Manager, no CocoaPods)
 - `assets/`: source icon and splash images. Regenerate with `npx capacitor-assets generate` after changing them.
@@ -37,7 +37,7 @@ Before each store release, bump the version: `versionCode` / `versionName` in `a
 
 ## Notes for App Review (paste into App Store Connect)
 
-> Recipe Box saves your family recipes, reads paper recipe cards from photos, plans the week's meals and builds a shopping list. Friends can share recipes with each other.
+> Pass the Spoon saves your family recipes, reads paper recipe cards from photos, plans the week's meals and builds a shopping list. Friends can share recipes with each other.
 >
 > Demo account: (email) / (password)
 >

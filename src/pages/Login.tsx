@@ -33,7 +33,7 @@ export default function Login() {
 
   return (
     <main className="wrap login">
-      <div className="brand big"><span className="tab-mark" aria-hidden="true" />Recipe Box</div>
+      <div className="brand big"><span className="tab-mark" aria-hidden="true" />Pass the Spoon</div>
       <p className="muted lede">Snap your paper recipes, plan the week, and shop from one list. Share favorites with friends.</p>
       <form className="form" onSubmit={submit}>
         <h2>{mode === "in" ? "Sign in" : mode === "up" ? "Create your recipe box" : "Reset your password"}</h2>

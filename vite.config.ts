@@ -10,8 +10,8 @@ export default defineConfig({
       includeAssets: ["icon.svg", "apple-touch-icon.png"],
       workbox: { importScripts: ["push-sw.js"] },
       manifest: {
-        name: "Recipe Box",
-        short_name: "Recipes",
+        name: "Pass the Spoon",
+        short_name: "Pass the Spoon",
         description: "Snap your paper recipes, plan the week, and shop from one list.",
         theme_color: "#2f6b47",
         background_color: "#f3f5f1",

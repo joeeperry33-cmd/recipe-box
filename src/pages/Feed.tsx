@@ -89,7 +89,7 @@ export default function Feed() {
                     : <button className="btn small primary" disabled={saving === m.id} onClick={() => save(m)}>{saving === m.id ? "Saving…" : "Save to my box"}</button>)}
                   {!mine && !r && (asked.has(m.id) ? <span className="muted small">Asked for the recipe</span> : <button className="btn small" onClick={() => ask(m)}>Ask for this recipe</button>)}
                   {mine && <button className="btn small ghost" onClick={() => remove(m)}>Delete</button>}
-                  {!mine && <button className="btn small ghost" onClick={() => openEmail("Report a post in Recipe Box",
+                  {!mine && <button className="btn small ghost" onClick={() => openEmail("Report a post in Pass the Spoon",
                     `I'm reporting this post because:\n\n\n(Post ${m.id} by ${nameOf(s.people.get(m.user_id))}. To stop seeing their posts, remove them on the Friends tab.)`, SUPPORT_EMAIL)}>Report</button>}
                 </div>
               </article>

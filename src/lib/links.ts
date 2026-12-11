@@ -1,7 +1,7 @@
 import { supabase } from "./supabase";
 import { siteOrigin } from "./native";
 
-export const APP_NAME = "Recipe Box";
+export const APP_NAME = "Pass the Spoon";
 export const linkUrl = (token: string) => `${siteOrigin}/#/s/${token}`;
 
 /** Returns the share link for one of your recipes, making it the first time. */
