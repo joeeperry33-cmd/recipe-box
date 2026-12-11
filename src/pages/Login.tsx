@@ -1,3 +1,4 @@
+import { isNative, SITE } from "../lib/native";
 import { useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import InstallHelp from "../components/InstallHelp";
@@ -14,7 +15,8 @@ export default function Login() {
   async function submit(e: FormEvent) {
     e.preventDefault();
     setBusy(true); setMsg(null);
-    const redirect = location.origin + location.pathname;
+    // In the phone app, email links open the website, where the person finishes and then signs in to the app.
+    const redirect = isNative ? SITE + "/" : location.origin + location.pathname;
     if (mode === "in") {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) setMsg({ kind: "warn", text: error.message.includes("confirm") ? "Confirm your email first. Check your inbox for the link." : "That email and password don't match." });
@@ -31,7 +33,7 @@ export default function Login() {
 
   return (
     <main className="wrap login">
-      <div className="brand big"><span className="tab-mark" aria-hidden="true" />Recipe Box</div>
+      <div className="brand big"><span className="tab-mark" aria-hidden="true" />Pass the Spoon</div>
       <p className="muted lede">Snap your paper recipes, plan the week, and shop from one list. Share favorites with friends.</p>
       <form className="form" onSubmit={submit}>
         <h2>{mode === "in" ? "Sign in" : mode === "up" ? "Create your recipe box" : "Reset your password"}</h2>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pass the Spoon</string>
+    <string name="title_activity_main">Pass the Spoon</string>
+    <string name="package_name">app.passthespoon</string>
+    <string name="custom_url_scheme">app.passthespoon</string>
+</resources>

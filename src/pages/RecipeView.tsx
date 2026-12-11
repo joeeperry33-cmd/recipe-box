@@ -1,3 +1,4 @@
+import { isNative, shareText } from "../lib/native";
 import { alertFriend } from "../lib/push";
 import DishPhoto from "../components/DishPhoto";
 import MadeIt from "../components/MadeIt";
@@ -113,7 +114,8 @@ export default function RecipeView({ id }: { id: string }) {
   }
   async function shareSheet() {
     const text = recipeText(r!);
-    if (navigator.share) { try { await navigator.share({ title: r!.title, text }); } catch { /* closed */ } }
+    if (isNative) await shareText(r!.title, text);
+    else if (navigator.share) { try { await navigator.share({ title: r!.title, text }); } catch { /* closed */ } }
     else copyText();
   }
 

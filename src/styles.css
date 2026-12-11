@@ -35,7 +35,7 @@ button{cursor:pointer}
 header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .top .row{display:flex;align-items:center;gap:12px;padding-block:12px 8px}
 .brand{font-family:var(--f-display);font-weight:800;font-size:1.35rem;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
-.brand .tab-mark{display:inline-block;width:22px;height:16px;border-radius:3px 3px 0 0;background:var(--mustard);position:relative;top:2px}
+.brand .tab-mark{display:inline-block;width:28px;height:28px;background:url(/icon.svg) center/contain no-repeat;flex:none}
 .top .spacer{flex:1}
 nav.tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
 nav.tabs a{flex:none;text-decoration:none;color:var(--muted);font-weight:700;padding:8px 14px;border-radius:999px;font-size:.95rem;display:flex;gap:6px;align-items:center}

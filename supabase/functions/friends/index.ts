@@ -2,6 +2,7 @@
 //   GET                          -> { publicKey } for turning on notifications
 //   POST { action: "invite", email }            -> friend request (app users) or an email invite (everyone else)
 //   POST { action: "alert", kind, to, recipe_id? } -> phone notification about something the caller just did
+//   POST { action: "delete_account", confirm: "DELETE" } -> deletes the caller's photos and account (App Store / Play rule)
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
@@ -61,7 +62,7 @@ Deno.serve(async (req) => {
   const { data: myProfile } = await admin.from("profiles").select("display_name, email").eq("id", me).single();
   const myName = myProfile?.display_name || myProfile?.email || "A friend";
 
-  let body: { action?: string; email?: string; kind?: string; to?: string; recipe_id?: string };
+  let body: { action?: string; confirm?: string; email?: string; kind?: string; to?: string; recipe_id?: string };
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
 
   if (body.action === "invite") {
@@ -117,6 +118,23 @@ Deno.serve(async (req) => {
       return json({ sent: await notify(to, { title: "Friend request accepted", body: `${myName} and you can now share recipes.`, url: "/#/friends" }) });
     }
     return json({ error: "Unknown alert" }, 400);
+  }
+  if (body.action === "delete_account") {
+    if (body.confirm !== "DELETE") return json({ error: "Bad request" }, 400);
+    // Photos first (each person's files live in a folder named after them), then the account.
+    // Everything else in the database is removed with the account (on delete cascade).
+    for (const bucket of ["recipe-photos", "dish-photos"]) {
+      for (let round = 0; round < 50; round++) {
+        const { data: files, error } = await admin.storage.from(bucket).list(me, { limit: 1000 });
+        if (error) { console.error("list", bucket, error.message); return json({ error: "Couldn't delete your photos. Try again." }, 500); }
+        if (!files?.length) break;
+        const { error: rmErr } = await admin.storage.from(bucket).remove(files.map((f) => `${me}/${f.name}`));
+        if (rmErr) { console.error("remove", bucket, rmErr.message); return json({ error: "Couldn't delete your photos. Try again." }, 500); }
+      }
+    }
+    const { error } = await admin.auth.admin.deleteUser(me);
+    if (error) { console.error("delete user", error.message); return json({ error: "Couldn't delete your account. Try again." }, 500); }
+    return json({ result: "deleted" });
   }
   if (body.action === "test") return json({ sent: await notify(me, { title: "Notifications are on", body: "You'll hear about friend requests and shared recipes here.", url: "/#/friends" }) });
   return json({ error: "Unknown action" }, 400);
