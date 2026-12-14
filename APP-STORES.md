@@ -1,6 +1,6 @@
 # Pass the Spoon in the App Store and Google Play
 
-The phone apps are the same web app, packaged with [Capacitor](https://capacitorjs.com). The built site (`dist/`) ships inside the app, and it talks to the same Supabase backend as www.reciperolodex.app.
+The phone apps are the same web app, packaged with [Capacitor](https://capacitorjs.com). The built site (`dist/`) ships inside the app, and it talks to the same Supabase backend as www.passthespoon.app.
 
 - `capacitor.config.ts`: app id `app.passthespoon`, name "Pass the Spoon"
 - `android/`: Android Studio project
@@ -24,7 +24,7 @@ Before each store release, bump the version: `versionCode` / `versionName` in `a
 ## What's different inside the store apps
 
 - No service worker, no "Install app" tab, and no web push notifications (iPhone and Android web views don't support them). Notifications would need the native push plugin, Firebase and an Apple push key, so they're left for later.
-- Share links, invite links and email links point at https://www.reciperolodex.app, not the app.
+- Share links, invite links and email links point at https://www.passthespoon.app, not the app.
 - "Download PDF" and "Share" open the phone's own share sheet.
 - Camera and photo library prompts use the text in `ios/App/App/Info.plist`.
 
@@ -33,7 +33,7 @@ Before each store release, bump the version: `versionCode` / `versionName` in `a
 - **Account deletion** (Apple 5.1.1(v), Google Play): Friends > Your account > Delete my account. It calls the `friends` edge function, `delete_account` action, which removes the person's photos and then their account. Every table cascades from the account.
 - **AI data sharing consent** (Apple 5.1.2(i)): the app asks once, naming Anthropic, before the first recipe read or meal chat (`src/lib/aiConsent.ts`).
 - **User-generated content** (Apple 1.2): feed posts only reach accepted friends. Each friend post has Report (emails support), and Remove on the Friends tab works as block.
-- **Privacy policy**: `public/privacy.html`, served at https://www.reciperolodex.app/privacy.html.
+- **Privacy policy**: `public/privacy.html`, served at https://www.passthespoon.app/privacy.html.
 
 ## Notes for App Review (paste into App Store Connect)
 

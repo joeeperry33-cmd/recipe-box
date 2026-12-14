@@ -7,7 +7,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
-const SITE = "https://www.reciperolodex.app";
+const SITE = "https://www.passthespoon.app";
 const INVITES_PER_DAY = 10;
 const cors = {
   "Access-Control-Allow-Origin": "*",
