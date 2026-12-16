@@ -30,7 +30,7 @@ Before each store release, bump the version: `versionCode` / `versionName` in `a
 
 ## Store rules this covers
 
-- **Account deletion** (Apple 5.1.1(v), Google Play): Friends > Your account > Delete my account. It calls the `friends` edge function, `delete_account` action, which removes the person's photos and then their account. Every table cascades from the account.
+- **Account deletion** (Apple 5.1.1(v), Google Play): My account tab > Delete my account. It calls the `friends` edge function, `delete_account` action, which removes the person's photos and then their account. Every table cascades from the account.
 - **AI data sharing consent** (Apple 5.1.2(i)): the app asks once, naming Anthropic, before the first recipe read or meal chat (`src/lib/aiConsent.ts`).
 - **User-generated content** (Apple 1.2): feed posts only reach accepted friends. Each friend post has Report (emails support), and Remove on the Friends tab works as block.
 - **Privacy policy**: `public/privacy.html`, served at https://www.passthespoon.app/privacy.html.
@@ -42,5 +42,5 @@ Before each store release, bump the version: `versionCode` / `versionName` in `a
 > Demo account: (email) / (password)
 >
 > AI: reading recipes from photos and the meal plan chat use Anthropic's Claude. The app asks for permission the first time either is used.
-> Account deletion: Friends tab > Your account > Delete my account.
+> Account deletion: My account tab > Delete my account.
 > Friend content: posts and shared recipes are only visible to accepted friends. Report is on each friend post in the Feed, and Remove on the Friends tab stops seeing someone.

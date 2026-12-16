@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { nameOf, useStore } from "../lib/store";
 import { APP_NAME, openEmail } from "../lib/links";
-import { alertFriend, pushState, turnOffPush, turnOnPush, type PushState } from "../lib/push";
+import { alertFriend } from "../lib/push";
 
 const RESULT: Record<string, string> = {
   sent: "Friend request sent. It goes to their Friends tab, where they tap Accept. If they've turned on notifications, their phone lets them know.",
@@ -21,15 +21,10 @@ export default function Friends() {
   const [email, setEmail] = useState("");
   const [msg, setMsg] = useState("");
   const [sentTo, setSentTo] = useState("");
-  const [name, setName] = useState(s.me?.display_name ?? "");
-  const [pw, setPw] = useState("");
-  const [showPw, setShowPw] = useState(false);
   const [askWho, setAskWho] = useState("");
   const [askWhat, setAskWhat] = useState("");
   const [pick, setPick] = useState<Record<string, string>>({});
-  const [push, setPush] = useState<PushState | null>(null);
   const [sending, setSending] = useState(false);
-  useEffect(() => { pushState().then(setPush); }, []);
   const [confirmAll, setConfirmAll] = useState<string | null>(null);
   const [savingAll, setSavingAll] = useState<{ friendId: string; done: number; total: number } | null>(null);
 
@@ -99,35 +94,11 @@ export default function Friends() {
     if (data === "sent" || data === "accepted" || data === "invited") { setEmail(""); s.reload(); }
   }
   async function accept(id: string, from: string) { await supabase.from("friendships").update({ status: "accepted" }).eq("id", id); s.toast("You're now friends"); alertFriend("friend_accepted", from); s.reload(); }
-  async function togglePush() {
-    if (push === "on") { await turnOffPush(); setPush("off"); s.toast("Notifications off on this phone"); return; }
-    const problem = await turnOnPush();
-    s.toast(problem ?? "Notifications are on"); setPush(await pushState());
-  }
-  const [deleting, setDeleting] = useState(false);
-  async function deleteAccount() {
-    if (!window.confirm("Delete your account and everything in it? This can't be undone.")) return;
-    setDeleting(true);
-    const { error } = await supabase.functions.invoke("friends", { body: { action: "delete_account", confirm: "DELETE" } });
-    setDeleting(false);
-    if (error) { s.toast("Couldn't delete your account. Try again."); return; }
-    await supabase.auth.signOut();
-  }
   async function remove(id: string, toast: string) { await supabase.from("friendships").delete().eq("id", id); s.toast(toast); s.reload(); }
   async function setShareBox(v: boolean) {
     const { data, error } = await supabase.from("profiles").update({ share_box: v }).eq("id", myId).select().single();
     if (error || !data) { s.toast("Couldn't save. Try again."); return; }
     s.setMe(data); s.toast(v ? "Friends can now see all your recipes" : "Friends now see only recipes you share");
-  }
-  async function saveName(e: FormEvent) {
-    e.preventDefault();
-    const { data, error } = await supabase.from("profiles").update({ display_name: name.trim() }).eq("id", myId).select().single();
-    if (!error && data) { s.setMe(data); s.toast("Name saved"); }
-  }
-  async function savePw(e: FormEvent) {
-    e.preventDefault();
-    const { error } = await supabase.auth.updateUser({ password: pw });
-    s.toast(error ? "Couldn't change the password: " + error.message : "Password changed"); if (!error) setPw("");
   }
 
   return (
@@ -241,14 +212,6 @@ export default function Friends() {
         <p className="muted small" style={{ margin: 0 }}>When this is off, friends only see the recipes you share with them one at a time.</p>
       </div>
 
-      {push && push !== "unsupported" && (
-        <div className="day"><span className="label" style={{ margin: 0 }}>Notifications</span>
-          {push === "needs-install" ? <p className="muted small" style={{ margin: 0 }}>On iPhone, notifications work once the app is on your home screen. <a href="#/install">See how</a>.</p>
-            : push === "blocked" ? <p className="muted small" style={{ margin: 0 }}>Notifications are blocked for this app. Allow them in your phone's settings, then come back here.</p>
-            : <><p className="muted small" style={{ margin: 0 }}>Get a notice on this phone when a friend sends a request, asks for a recipe, or shares one with you.</p>
-              <div className="btns"><button className={"btn" + (push === "on" ? "" : " primary")} onClick={togglePush}>{push === "on" ? "Turn off notifications" : "Turn on notifications"}</button></div></>}
-        </div>
-      )}
 
       <div className="day"><span className="label" style={{ margin: 0 }}>Invite people</span>
         <p className="muted small" style={{ margin: 0 }}>Send this link. It shows them how to install the app on their phone.</p>
@@ -256,20 +219,6 @@ export default function Friends() {
           <button className="btn" onClick={async () => { try { await navigator.clipboard.writeText(siteOrigin + "/#/install"); s.toast("Install link copied"); } catch { s.toast("Couldn't copy on this device."); } }}>Copy link</button></div>
       </div>
 
-      <h2 style={{ marginTop: 12 }}>Your account</h2>
-      <a className="btn" href="#/stats">📊 My cooking stats</a>
-      <form className="form" onSubmit={saveName}>
-        <div className="field"><label htmlFor="dn">Your name (what friends see)</label><div className="addrow"><input id="dn" value={name} onChange={(e) => setName(e.target.value)} /><button className="btn">Save</button></div></div>
-      </form>
-      <form className="form" onSubmit={savePw}>
-        <div className="field"><label htmlFor="npw">New password</label><div className="addrow"><input id="npw" type={showPw ? "text" : "password"} minLength={6} required value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" /><button className="btn">Change password</button></div>
-          <label className="checkrow small"><input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} /> Show password</label></div>
-      </form>
-      <p className="muted small" style={{ margin: 0 }}>Signed in as {s.session!.user.email}</p>
-      <div><button className="btn" onClick={() => supabase.auth.signOut()}>Sign out</button></div>
-      <div className="day"><span className="label" style={{ margin: 0 }}>Delete account</span>
-        <p className="muted small" style={{ margin: 0 }}>Deletes your account, recipes, photos, plans, lists and posts for good. Copies friends saved to their own boxes stay theirs.</p>
-        <div className="btns"><button className="btn ghost" disabled={deleting} onClick={deleteAccount}>{deleting ? "Deleting…" : "Delete my account"}</button></div></div>
     </div>
   );
 }
