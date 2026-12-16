@@ -1,3 +1,4 @@
+import { AI_DECLINED, aiConsent } from "../lib/aiConsent";
 import { useEffect, useRef, useState } from "react";
 import { DAYS, uid } from "../lib/recipes";
 import { useStore } from "../lib/store";
@@ -39,6 +40,7 @@ export default function MealChat() {
   async function send(msg: string) {
     msg = msg.trim();
     if (!msg || busy) return;
+    if (!aiConsent()) { setErr(AI_DECLINED); return; }
     const next: ChatTurn[] = [...turns, { role: "user", text: msg }];
     setTurns(next); setText(""); setErr(""); setBusy(true);
     const recipe_ids = s.recipes.filter((r) => friends || r.owner_id === myId).map((r) => r.id);

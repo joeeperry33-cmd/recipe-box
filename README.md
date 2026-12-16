@@ -1,4 +1,4 @@
-# Recipe Box
+# Pass the Spoon
 
 Snap photos of paper recipes and have them read, categorized and saved. Plan a week of meals, get one merged shopping list, tick off what you already have, and share recipes with friends. It installs to a phone's home screen as an app (PWA).
 

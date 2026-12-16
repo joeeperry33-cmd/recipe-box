@@ -1,1 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#2f6b47"/><rect x="96" y="150" width="320" height="230" rx="22" fill="#ffffff"/><rect x="96" y="150" width="320" height="56" rx="22" fill="#ffffff"/><line x1="96" y1="214" x2="416" y2="214" stroke="#e7a3a3" stroke-width="8"/><line x1="128" y1="262" x2="384" y2="262" stroke="#c9d9e8" stroke-width="8"/><line x1="128" y1="306" x2="384" y2="306" stroke="#c9d9e8" stroke-width="8"/><line x1="128" y1="350" x2="320" y2="350" stroke="#c9d9e8" stroke-width="8"/><rect x="150" y="112" width="96" height="52" rx="12" fill="#c9921a"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#f3f5f1"/>
+  <g transform="translate(-18 0) rotate(-6 256 256)">
+    <rect x="78" y="130" width="356" height="262" rx="24" fill="#ffffff" stroke="#2f6b47" stroke-width="10"/>
+    <line x1="78" y1="196" x2="434" y2="196" stroke="#e7a3a3" stroke-width="9"/>
+    <line x1="112" y1="246" x2="250" y2="246" stroke="#c9d9e8" stroke-width="9"/>
+    <line x1="112" y1="292" x2="230" y2="292" stroke="#c9d9e8" stroke-width="9"/>
+    <line x1="112" y1="338" x2="210" y2="338" stroke="#c9d9e8" stroke-width="9"/>
+  </g>
+  <g fill="#c9921a" transform="translate(352 262) rotate(28) scale(0.95) translate(-256 -244)"><rect x="243" y="196" width="26" height="230" rx="13"/><ellipse cx="256" cy="150" rx="66" ry="88"/><ellipse cx="256" cy="146" rx="46" ry="64" fill="#a9760f"/></g>
+</svg>

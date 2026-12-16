@@ -22,7 +22,7 @@ export default function Welcome() {
 
   return (
     <main className="wrap"><div className="section">
-      <h2>Welcome to Recipe Box</h2>
+      <h2>Welcome to Pass the Spoon</h2>
       <p className="muted">{meta.invited_by ? `${meta.invited_by} invited you to share recipes. ` : ""}Pick your name and a password so you can sign in again later.</p>
       <form className="form" onSubmit={submit}>
         <div className="field"><label htmlFor="wName">Your name (what friends see)</label><input id="wName" value={name} onChange={(e) => setName(e.target.value)} required /></div>

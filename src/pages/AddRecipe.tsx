@@ -1,3 +1,4 @@
+import { AI_DECLINED, aiConsent } from "../lib/aiConsent";
 import { useEffect, useRef, useState, type DragEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { useStore } from "../lib/store";
@@ -36,6 +37,7 @@ function asOut(saved: unknown): ReaderOut {
 /** The reader keeps working even if the phone drops the connection (screen lock, switching apps),
  *  and saves its result as a draft. So on a dropped connection, wait for that saved result. */
 async function runReader(body: Record<string, unknown>, photoPaths: string[] = []): Promise<ReaderOut> {
+  if (!aiConsent()) return { error: AI_DECLINED };
   const draftId = crypto.randomUUID();
   const { data, error } = await supabase.functions.invoke("read-recipe", { body: { ...body, draft_id: draftId, photo_paths: photoPaths } });
   if (!error) { supabase.from("recipe_drafts").delete().eq("id", draftId).then(() => {}); return data as ReaderOut; }
