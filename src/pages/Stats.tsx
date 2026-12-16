@@ -64,7 +64,7 @@ export default function Stats() {
 
   return (
     <div className="section">
-      <div className="no-print"><a className="btn ghost small" href="#/friends">← Account</a></div>
+      <div className="no-print"><a className="btn ghost small" href="#/account">← My account</a></div>
       <h2>My cooking stats</h2>
       <p className="muted" style={{ marginTop: 0 }}>Built from the meals you log with "I made this" on a recipe. Only you can see this page.</p>
       <div className="chips" role="group" aria-label="Time range">
