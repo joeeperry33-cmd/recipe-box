@@ -26,7 +26,7 @@ export const rememberPending = (token: string) => { try { localStorage.setItem(P
 export const takePending = () => { try { const t = localStorage.getItem(PENDING); localStorage.removeItem(PENDING); return t; } catch { return null; } };
 
 /** Where people ask for help, such as a higher daily limit. Set to an email address to show a link. */
-export const SUPPORT_EMAIL = "";
+export const SUPPORT_EMAIL = "hello@passthespoon.app";
 export const DAILY_AI_LIMIT = 40;
 export const limitNote = `Need more than ${DAILY_AI_LIMIT} a day? Contact support${SUPPORT_EMAIL ? " at " + SUPPORT_EMAIL : ""} to have your limit raised.`;
 /** Adds the support note to the daily-limit error from the AI functions. */
