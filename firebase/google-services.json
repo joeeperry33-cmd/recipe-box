@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "151228880739",
+    "project_id": "pass-the-spoon",
+    "storage_bucket": "pass-the-spoon.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:151228880739:android:a8d431756fd7a4daf3e556",
+        "android_client_info": {
+          "package_name": "app.passthespoon"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD91fCmq7xwD0LCPZogA6eOnn8SdIzSIDk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

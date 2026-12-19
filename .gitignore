@@ -3,3 +3,5 @@ dist
 .env
 .env.local
 *.log
+ios/App/App/GoogleService-Info.plist
+android/app/google-services.json

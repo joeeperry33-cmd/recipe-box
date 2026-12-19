@@ -13,6 +13,7 @@ import ShoppingList from "./pages/ShoppingList";
 import Friends from "./pages/Friends";
 import SharedRecipe from "./pages/SharedRecipe";
 import Install from "./pages/Install";
+import Account from "./pages/Account";
 import { takePending } from "./lib/links";
 import { isInstalled } from "./lib/install";
 
@@ -59,7 +60,7 @@ export default function App() {
   const pendingIn = s.friendships.filter((f) => f.status === "pending" && f.addressee === myId).length
     + s.requests.filter((r) => r.status === "open" && r.to_user === myId).length;
   const toBuy = s.list.filter((i) => !i.have && !i.got).length;
-  const tab = ["plan", "list", "friends", "install", "feed"].includes(page) ? page : page === "stats" ? "friends" : "recipes";
+  const tab = ["plan", "list", "friends", "install", "feed", "account"].includes(page) ? page : page === "stats" ? "account" : "recipes";
 
   let body;
   switch (page) {
@@ -71,6 +72,7 @@ export default function App() {
     case "friends": body = <Friends />; break;
     case "feed": body = <Feed />; break;
     case "stats": body = <Stats />; break;
+    case "account": body = <Account />; break;
     case "s": body = <SharedRecipe token={id} />; break;
     case "install": body = <Install signedIn />; break;
     default: body = <Library />;
@@ -82,6 +84,7 @@ export default function App() {
     { key: "list", href: "#/list", label: "Shopping list", count: <span className="count">{toBuy}</span> },
     { key: "feed", href: "#/feed", label: "Feed", count: null },
     { key: "friends", href: "#/friends", label: "Friends", count: pendingIn > 0 ? <span className="count alert">{pendingIn}</span> : null },
+    { key: "account", href: "#/account", label: "My account", count: null },
     // Hidden once the app runs from the home screen, where it's already installed.
     ...(isInstalled() ? [] : [{ key: "install", href: "#/install", label: "Install app", count: null }]),
   ];

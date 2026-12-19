@@ -1,0 +1,128 @@
+# Builds the Pass the Spoon phone apps (Capacitor: android/ and ios/ wrap the web app built into dist/).
+# Pull requests that touch the app get a compile check. "Run workflow" (Actions tab) builds store files:
+#   Android: a signed .aab for Google Play (download it from the run's Artifacts), when the keystore secrets are set.
+#   iPhone:  uploads straight to TestFlight, when the App Store Connect secrets are set.
+# Setup (repo Settings > Secrets and variables > Actions):
+#   Firebase app configs live in firebase/ (they ship inside the app, so they aren't secret).
+#   GOOGLE_SERVICES_JSON / GOOGLE_SERVICE_INFO_PLIST   optional overrides for those files
+#   ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD   Play upload key
+#   APPSTORE_API_KEY_ID, APPSTORE_API_ISSUER_ID, APPSTORE_API_KEY_P8, APPLE_TEAM_ID              App Store Connect API key
+name: Mobile apps
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Which app to build
+        type: choice
+        options: [both, android, ios]
+        default: both
+  pull_request:
+    paths: ["src/**", "public/**", "android/**", "ios/**", "firebase/**", "package*.json", "capacitor.config.ts", "vite.config.ts", ".github/workflows/mobile-apps.yml"]
+concurrency: { group: "mobile-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  android:
+    if: github.event_name == 'pull_request' || inputs.platform != 'ios'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run build
+      - name: Firebase config
+        env: { GS: "${{ secrets.GOOGLE_SERVICES_JSON }}" }
+        run: |
+          if [ -n "$GS" ]; then printf '%s' "$GS" > android/app/google-services.json
+          elif [ -f firebase/google-services.json ]; then cp firebase/google-services.json android/app/google-services.json
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "::error::Add firebase/google-services.json (or the GOOGLE_SERVICES_JSON secret) first."; exit 1
+          else echo "::warning::No Firebase config yet; building without notifications."; fi
+      - run: npx cap sync android
+      - name: Build
+        env:
+          KS: "${{ secrets.ANDROID_KEYSTORE_BASE64 }}"
+          ANDROID_KEYSTORE_PASSWORD: "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}"
+          ANDROID_KEY_ALIAS: "${{ secrets.ANDROID_KEY_ALIAS }}"
+          ANDROID_KEY_PASSWORD: "${{ secrets.ANDROID_KEY_PASSWORD }}"
+        run: |
+          cd android
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "$KS" ]; then
+            echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
+            ./gradlew bundleRelease -PversionCode=${{ github.run_number }} --no-daemon
+          else
+            ./gradlew assembleDebug --no-daemon
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pass-the-spoon-android
+          path: |
+            android/app/build/outputs/bundle/release/*.aab
+            android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+  ios:
+    if: github.event_name == 'pull_request' || inputs.platform != 'android'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Xcode 26 (the App Store requires the iOS 26 SDK)
+        run: |
+          X=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X/Contents/Developer"; xcodebuild -version
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm run build
+      - name: Firebase config
+        env: { GS: "${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}" }
+        run: |
+          F=ios/App/App/GoogleService-Info.plist
+          if [ -n "$GS" ]; then printf '%s' "$GS" > "$F"
+          elif [ -f firebase/GoogleService-Info.plist ]; then cp firebase/GoogleService-Info.plist "$F"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "::error::Add firebase/GoogleService-Info.plist (or the GOOGLE_SERVICE_INFO_PLIST secret) first."; exit 1
+          else
+            echo "::warning::No Firebase config yet; using a placeholder for the compile check."
+            printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
+              '<plist version="1.0"><dict><key>BUNDLE_ID</key><string>app.passthespoon</string></dict></plist>' > "$F"
+          fi
+      - run: npx cap sync ios
+      - name: Compile check (no signing)
+        if: github.event_name == 'pull_request'
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -40; exit ${PIPESTATUS[0]}
+      - name: Build and upload to TestFlight
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KEY_ID: "${{ secrets.APPSTORE_API_KEY_ID }}"
+          ISSUER: "${{ secrets.APPSTORE_API_ISSUER_ID }}"
+          P8: "${{ secrets.APPSTORE_API_KEY_P8 }}"
+          TEAM: "${{ secrets.APPLE_TEAM_ID }}"
+        run: |
+          if [ -z "$KEY_ID" ] || [ -z "$P8" ] || [ -z "$TEAM" ]; then echo "::error::App Store Connect secrets aren't set yet."; exit 1; fi
+          KEY="$RUNNER_TEMP/AuthKey.p8"; printf '%s' "$P8" > "$KEY"
+          # Archive with a local ad-hoc signature (keeps the push entitlement, needs no registered devices),
+          # then export: Xcode re-signs it for the App Store with an Apple-managed distribution certificate.
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$KEY" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/PassTheSpoon.xcarchive" DEVELOPMENT_TEAM="$TEAM" \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- AD_HOC_CODE_SIGNING_ALLOWED=YES PROVISIONING_PROFILE_SPECIFIER= \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} archive > "$RUNNER_TEMP/archive.log" 2>&1 \
+            || { grep -iE "error|fail|sign|provision" "$RUNNER_TEMP/archive.log" | tail -60; tail -40 "$RUNNER_TEMP/archive.log"; exit 1; }
+          tail -15 "$RUNNER_TEMP/archive.log"
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM</string>
+            <key>signingStyle</key><string>automatic</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/PassTheSpoon.xcarchive" -exportOptionsPlist "$RUNNER_TEMP/export.plist" \
+            -exportPath "$RUNNER_TEMP/export" "${AUTH[@]}" > "$RUNNER_TEMP/export.log" 2>&1 \
+            || { grep -iE "error|fail|sign|provision" "$RUNNER_TEMP/export.log" | tail -60; tail -40 "$RUNNER_TEMP/export.log"; exit 1; }
+          tail -15 "$RUNNER_TEMP/export.log"
+          echo "Uploaded. It shows up in App Store Connect > TestFlight after Apple processes it (10 to 30 minutes)."
