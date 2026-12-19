@@ -49,7 +49,11 @@ jobs:
         run: |
           cd android
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "$KS" ]; then
-            echo "$KS" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            # Strip spaces/line breaks a paste can add (e.g. Windows clipboard), then check the result opens.
+            printf '%s' "$KS" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/upload.jks" \
+              || { echo "::error::ANDROID_KEYSTORE_BASE64 isn't valid base64 text. Copy it again from upload.jks and re-save the secret."; exit 1; }
+            keytool -list -keystore "$RUNNER_TEMP/upload.jks" -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" > /dev/null \
+              || { echo "::error::The upload key didn't open. Check ANDROID_KEYSTORE_PASSWORD and ANDROID_KEY_ALIAS (should be upload)."; exit 1; }
             export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/upload.jks"
             ./gradlew bundleRelease -PversionCode=${{ github.run_number }} --no-daemon
           else
