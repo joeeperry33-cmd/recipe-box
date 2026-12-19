@@ -32,6 +32,7 @@ jobs:
   android:
     if: github.event_name == 'pull_request' || inputs.platform != 'ios'
     runs-on: ubuntu-latest
+    env: { PLAY_JSON: "${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}" }
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -78,7 +79,6 @@ jobs:
       # (see APP-STORES.md). Without it the .aab just waits under the run's Artifacts.
       - name: Upload to Google Play
         if: github.event_name != 'pull_request' && env.PLAY_JSON != ''
-        env: { PLAY_JSON: "${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}" }
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
