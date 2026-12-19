@@ -12,7 +12,7 @@ The phone apps are the same web app, packaged with [Capacitor](https://capacitor
 The "Mobile apps" workflow (`.github/workflows/mobile-apps.yml`) builds both apps in the cloud, so no Mac or Android Studio is needed.
 
 - Every pull request that touches the app gets a compile check for Android and iPhone.
-- Every merge to main that changes the app builds store files by itself (Actions tab > Mobile apps > Run workflow does the same by hand). Android: a signed `.aab` for Google Play, under the run's Artifacts. iPhone: uploaded straight to TestFlight. The build number is the run number, so it goes up by itself. Change the version name (1.0) in `android/app/build.gradle` and in Xcode's Version field.
+- Every merge to main that changes the app builds store files by itself (Actions tab > Mobile apps > Run workflow does the same by hand). Android: a signed `.aab`, sent to Google Play's internal testing track when `PLAY_SERVICE_ACCOUNT_JSON` is set (step 5), and always under the run's Artifacts. iPhone: uploaded straight to TestFlight. The build number is the run number, so it goes up by itself. Change the version name (1.0) in `android/app/build.gradle` and in Xcode's Version field.
 
 ### One-time setup
 
@@ -22,6 +22,11 @@ The "Mobile apps" workflow (`.github/workflows/mobile-apps.yml`) builds both app
 4. **GitHub repo secrets** (Settings > Secrets and variables > Actions):
    - App Store Connect API key (Users and Access > Integrations > App Store Connect API, role App Manager): `APPSTORE_API_KEY_ID`, `APPSTORE_API_ISSUER_ID`, `APPSTORE_API_KEY_P8` (the whole `.p8` text), `APPLE_TEAM_ID`. The Nabdrops ones work here too.
    - Google Play upload key: make one with `keytool -genkeypair -v -keystore upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000`, then add `ANDROID_KEYSTORE_BASE64` (`base64 -i upload.jks`), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` (upload) and `ANDROID_KEY_PASSWORD`. Keep `upload.jks` somewhere safe. The first `.aab` must be uploaded by hand in Play Console.
+5. **Automatic Google Play uploads** (optional): Google only accepts API uploads after the first `.aab` was uploaded by hand.
+   - Google Cloud console (console.cloud.google.com): pick or create a project, turn on the **Google Play Android Developer API**, then IAM & Admin > Service accounts > Create (no roles needed) > Keys > Add key > JSON. Copy its email.
+   - Play Console > Users and permissions > Invite new users: paste that email, add the Pass the Spoon app, and tick **Release apps to testing tracks** (and **Release to production** if you want that later). Send the invite.
+   - GitHub repo secret `PLAY_SERVICE_ACCOUNT_JSON`: the whole JSON file.
+   - Until the app's first release has been published in Play Console, add a repo **variable** `PLAY_STATUS` = `draft` (Google refuses anything else before then); delete it afterwards. Builds go to `internal` testing; set variable `PLAY_TRACK` (e.g. `production`) to change that.
 
 ### Building on your own computer
 
