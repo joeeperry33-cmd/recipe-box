@@ -3,11 +3,13 @@ import { createRoot } from "react-dom/client";
 import { registerSW } from "virtual:pwa-register";
 import { StoreProvider } from "./lib/store";
 import { isNative } from "./lib/native";
+import { listenForNativeTaps } from "./lib/push";
 import App from "./App";
 import "./styles.css";
 
 // The phone apps already have every file on the phone, so only the website uses the offline service worker.
 if (!isNative) registerSW({ immediate: true });
+listenForNativeTaps();
 
 // A page shared into the app from the phone's Share menu arrives as ?url= or ?text=. Open Add recipe with it.
 {

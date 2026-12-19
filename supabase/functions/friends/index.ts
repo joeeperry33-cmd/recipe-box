@@ -29,15 +29,64 @@ async function keys(): Promise<{ public_key: string; private_key: string }> {
   return again[0];
 }
 
+// The store apps register a Firebase (FCM) token, saved in push_subscriptions as endpoint "fcm:<token>" with
+// p256dh/auth "native". Firebase delivers to Android directly and to iPhones through Apple.
+// Needs the function secret FCM_SERVICE_ACCOUNT = the Firebase service account JSON. Without it, app devices are skipped.
+const b64u = (buf: ArrayBuffer | Uint8Array) =>
+  btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const utf8 = (x: string) => new TextEncoder().encode(x);
+let fcmCache: { token: string; project: string; exp: number } | null = null;
+async function fcmAuth() {
+  if (fcmCache && fcmCache.exp > Date.now() + 60e3) return fcmCache;
+  const raw = Deno.env.get("FCM_SERVICE_ACCOUNT");
+  if (!raw) throw new Error("FCM_SERVICE_ACCOUNT not set");
+  const sa = JSON.parse(raw);
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64u(utf8(JSON.stringify({ alg: "RS256", typ: "JWT" })));
+  const claim = b64u(utf8(JSON.stringify({ iss: sa.client_email, scope: "https://www.googleapis.com/auth/firebase.messaging",
+    aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 })));
+  const der = Uint8Array.from(atob(String(sa.private_key).replace(/-----[^-]+-----|\s/g, "")), (c) => c.charCodeAt(0));
+  const key = await crypto.subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, utf8(`${head}.${claim}`));
+  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: `grant_type=${encodeURIComponent("urn:ietf:params:oauth:grant-type:jwt-bearer")}&assertion=${head}.${claim}.${b64u(sig)}` });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.access_token) throw new Error(`FCM auth failed (${r.status})`);
+  fcmCache = { token: d.access_token, project: sa.project_id, exp: Date.now() + (d.expires_in || 3600) * 1000 };
+  return fcmCache;
+}
+/** Sends one notification to a store app. Returns 201 when sent, 410 when the token is gone (remove it). */
+async function sendFcm(token: string, msg: { title: string; body: string; url: string }) {
+  const a = await fcmAuth();
+  const message = { token, notification: { title: msg.title, body: msg.body }, data: { url: msg.url },
+    android: { priority: "high", notification: { default_sound: true } },
+    apns: { headers: { "apns-priority": "10" }, payload: { aps: { sound: "default" } } } };
+  const r = await fetch(`https://fcm.googleapis.com/v1/projects/${a.project}/messages:send`, { method: "POST",
+    headers: { authorization: `Bearer ${a.token}`, "content-type": "application/json" }, body: JSON.stringify({ message }) });
+  if (r.ok) return 201;
+  const err = await r.json().catch(() => ({}));
+  const code = (err.error?.details || []).map((x: { errorCode?: string }) => x.errorCode).find(Boolean) || err.error?.status;
+  if (code === "UNREGISTERED" || (r.status === 400 && /registration token/.test(JSON.stringify(err)))) return 410;
+  console.error("fcm failed", r.status, code);
+  return r.status;
+}
+
 async function notify(userId: string, msg: { title: string; body: string; url: string }) {
   const { data: subs } = await admin.from("push_subscriptions").select("endpoint, p256dh, auth").eq("user_id", userId);
   if (!subs?.length) return 0;
-  const k = await keys();
+  const web = subs.filter((s) => !s.endpoint.startsWith("fcm:"));
+  const k = web.length ? await keys() : null;
   let sent = 0;
   await Promise.all(subs.map(async (s) => {
     try {
+      if (s.endpoint.startsWith("fcm:")) {
+        const st = await sendFcm(s.endpoint.slice(4), msg);
+        if (st === 410) await admin.from("push_subscriptions").delete().eq("endpoint", s.endpoint);
+        else if (st < 300) sent++;
+        return;
+      }
       await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(msg),
-        { vapidDetails: { subject: SITE, publicKey: k.public_key, privateKey: k.private_key }, TTL: 60 * 60 * 24 });
+        { vapidDetails: { subject: SITE, publicKey: k!.public_key, privateKey: k!.private_key }, TTL: 60 * 60 * 24 });
       sent++;
     } catch (e) {
       const code = (e as { statusCode?: number }).statusCode;
