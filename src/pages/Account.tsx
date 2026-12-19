@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { useStore } from "../lib/store";
 import { pushState, turnOffPush, turnOnPush, type PushState } from "../lib/push";
+import { downloadRecipesCsv } from "../lib/recipeCsv";
 
 /** Your name, password, notifications, sign out and delete account, all in one place. */
 export default function Account() {
@@ -12,6 +13,8 @@ export default function Account() {
   const [showPw, setShowPw] = useState(false);
   const [push, setPush] = useState<PushState | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [exporting, setExporting] = useState(false);
+  const mine = s.recipes.filter((r) => r.owner_id === myId);
   useEffect(() => { pushState().then(setPush); }, []);
 
   async function saveName(e: FormEvent) {
@@ -28,6 +31,11 @@ export default function Account() {
     if (push === "on") { await turnOffPush(); setPush("off"); s.toast("Notifications off on this phone"); return; }
     const problem = await turnOnPush();
     s.toast(problem ?? "Notifications are on"); setPush(await pushState());
+  }
+  async function exportRecipes() {
+    setExporting(true);
+    try { await downloadRecipesCsv(mine); } catch { s.toast("Couldn't make the file. Try again."); }
+    setExporting(false);
   }
   async function deleteAccount() {
     if (!window.confirm("Delete your account and everything in it? This can't be undone.")) return;
@@ -61,8 +69,12 @@ export default function Account() {
         </div>
       )}
 
+      <div className="day"><span className="label" style={{ margin: 0 }}>Download my recipes</span>
+        <p className="muted small" style={{ margin: 0 }}>Get all {mine.length} of your recipes in one spreadsheet file (CSV) that opens in Excel, Google Sheets or Numbers.</p>
+        <div className="btns"><button className="btn" disabled={exporting || !mine.length} onClick={exportRecipes}>{exporting ? "Making file…" : "⬇️ Download my recipes"}</button></div></div>
+
       <div className="day"><span className="label" style={{ margin: 0 }}>Delete account</span>
-        <p className="muted small" style={{ margin: 0 }}>Deletes your account, recipes, photos, plans, lists and posts for good. Copies friends saved to their own boxes stay theirs.</p>
+        <p className="muted small" style={{ margin: 0 }}>Deletes your account, recipes, photos, plans, lists and posts for good. Copies friends saved to their own boxes stay theirs. Want a copy first? Use Download my recipes above.</p>
         <div className="btns"><button className="btn ghost" disabled={deleting} onClick={deleteAccount}>{deleting ? "Deleting…" : "Delete my account"}</button></div></div>
     </div>
   );
