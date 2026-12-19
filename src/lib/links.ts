@@ -31,3 +31,15 @@ export const DAILY_AI_LIMIT = 40;
 export const limitNote = `Need more than ${DAILY_AI_LIMIT} a day? Contact support${SUPPORT_EMAIL ? " at " + SUPPORT_EMAIL : ""} to have your limit raised.`;
 /** Adds the support note to the daily-limit error from the AI functions. */
 export const withLimitNote = (msg: string) => (/today/i.test(msg) && /\b40\b/.test(msg) ? `${msg} ${limitNote}` : msg);
+
+/** AI-read recipes a free account gets in total. Must match private.free_ai_recipes() and the read-recipe function. */
+export const FREE_AI_RECIPES = 50;
+export type AiAllowance = { used: number; limit: number | null }; // limit null = no limit
+/** Your AI recipe reads so far and your limit, or null if it couldn't be loaded. */
+export async function aiAllowance(): Promise<AiAllowance | null> {
+  const { data, error } = await supabase.rpc("my_ai_recipes");
+  const row = Array.isArray(data) ? data[0] : data;
+  return error || !row ? null : { used: row.used ?? 0, limit: row.recipe_limit ?? null };
+}
+/** True for the reader's "all free AI recipe reads used" error. */
+export const isAllUsed = (msg?: string) => !!msg && /free AI recipe reads/i.test(msg);

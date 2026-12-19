@@ -4,7 +4,7 @@ import { supabase } from "../lib/supabase";
 import { useStore } from "../lib/store";
 import { blobToBase64, photoToJpeg } from "../lib/images";
 import { FILE_ACCEPT, readRecipeFile } from "../lib/files";
-import { DAILY_AI_LIMIT, limitNote, withLimitNote } from "../lib/links";
+import { DAILY_AI_LIMIT, aiAllowance, isAllUsed, limitNote, withLimitNote, type AiAllowance } from "../lib/links";
 import { cleanAiRecipe, uid, type Recipe } from "../lib/recipes";
 import RecipeForm, { type Draft } from "./RecipeForm";
 import { go } from "../App";
@@ -21,7 +21,7 @@ async function errorText(e: unknown): Promise<string> {
 }
 
 type AiRecipe = Parameters<typeof cleanAiRecipe>[0];
-type ReaderOut = { recipe?: AiRecipe; recipes?: AiRecipe[]; more?: boolean; error?: string };
+type ReaderOut = { recipe?: AiRecipe; recipes?: AiRecipe[]; more?: boolean; limit_reached?: boolean; error?: string };
 type Batch = { items: { d: Draft; on: boolean; from?: string }[]; more: boolean; req: Record<string, unknown> | null; next: number; failed?: string[] };
 const MAX_BULK = 60; // files per bulk import
 // Folder picking works in desktop browsers and Android Chrome, not on iPhone.
@@ -29,8 +29,8 @@ const canPickFolder = typeof document !== "undefined" && "webkitdirectory" in do
 
 /** Saved drafts hold { recipes, more } (older ones hold a single recipe). */
 function asOut(saved: unknown): ReaderOut {
-  const o = saved as { recipes?: AiRecipe[]; more?: boolean } | null;
-  if (o?.recipes?.length) return { recipe: o.recipes[0], recipes: o.recipes, more: !!o.more };
+  const o = saved as { recipes?: AiRecipe[]; more?: boolean; limit_reached?: boolean } | null;
+  if (o?.recipes?.length) return { recipe: o.recipes[0], recipes: o.recipes, more: !!o.more, limit_reached: !!o.limit_reached };
   return saved ? { recipe: saved as AiRecipe } : { error: "Nothing came back. Try again." };
 }
 
@@ -84,9 +84,15 @@ export default function AddRecipe() {
   const [batch, setBatch] = useState<Batch | null>(null);
   const [reviewing, setReviewing] = useState<number | null>(null); // which batch item is open in the form
   const [saving, setSaving] = useState(false);
+  const [allowance, setAllowance] = useState<AiAllowance | null>(null);
+  const refreshAllowance = () => { aiAllowance().then(setAllowance); };
+  useEffect(refreshAllowance, []);
+  const left = allowance && allowance.limit !== null ? Math.max(allowance.limit - allowance.used, 0) : null;
 
   /** One recipe opens for review; several open a list to choose from. */
   function show(out: ReaderOut, req: Record<string, unknown> | null, paths: string[] = []) {
+    refreshAllowance();
+    if (out.limit_reached) s.toast("That used your last free AI recipe reads, so only the first ones were read.");
     const list = out.recipes?.length ? out.recipes : out.recipe ? [out.recipe] : [];
     if (list.length === 1 && !out.more) { setDraft({ ...cleanAiRecipe(list[0]), photo_paths: paths }); return; }
     setBatch({ items: list.map((r, i) => ({ d: { ...cleanAiRecipe(r), photo_paths: i === 0 ? paths : [] }, on: true })), more: !!out.more, req, next: list.length });
@@ -169,17 +175,20 @@ export default function AddRecipe() {
           if (!out.recipe) {
             if (!skip) { failed.push(`${f.name}: ${out.error ?? "couldn't be read."}`); if (paths.length) supabase.storage.from("recipe-photos").remove(paths); }
             if (out.error && /today/.test(out.error)) { stopRef.current = true; failed.push(limitNote); } // hit the daily limit
+            if (isAllUsed(out.error)) stopRef.current = true; // no free AI reads left
             break;
           }
           const list = out.recipes ?? [out.recipe];
           list.forEach((r, j) => items.push({ d: { ...cleanAiRecipe(r), photo_paths: round === 0 && j === 0 ? paths : [] }, on: true, from: f.name }));
           skip += list.length;
+          if (out.limit_reached) { stopRef.current = true; failed.push("That used your last free AI recipe reads."); }
           if (!out.more) break;
         }
       }
     } finally { setBusy(""); }
     if (stopRef.current && files.length) failed.push("Stopped before the rest of the files were read.");
     if (!items.length) { setErr(failed.length ? "Nothing could be read. " + failed.slice(0, 3).join(" ") : "No recipes were found."); return; }
+    refreshAllowance();
     setBatch({ items, more: false, req: null, next: 0, failed });
   }
 
@@ -320,7 +329,12 @@ export default function AddRecipe() {
   return (
     <div className="section">
       <h2>Add a recipe</h2>
-      <p className="muted small" style={{ margin: 0 }}>Each account can have up to {DAILY_AI_LIMIT} recipes read by AI a day (photos, files, links and pasted text). {limitNote}</p>
+      {left === null
+        ? <p className="muted small" style={{ margin: 0 }}>Each account can have up to {DAILY_AI_LIMIT} recipes read by AI a day (photos, files, links and pasted text). {limitNote}</p>
+        : left > 0
+          ? <p className="muted small" style={{ margin: 0 }}>You have {left} of {allowance!.limit} free AI recipe reads left (photos, files, links and pasted text). Typing a recipe in is always free.</p>
+          : <div className="notice">You've used all {allowance!.limit} free AI recipe reads on this account. You can still add recipes by typing them in.{" "}
+              <button className="btn small primary" onClick={() => setDraft({ ...EMPTY })}>Type one in</button></div>}
       {waiting.map((w) => (
         <div key={w.id} className="notice">
           <strong>{String(w.recipe?.title || "A recipe")}</strong> finished reading while you were away.{" "}

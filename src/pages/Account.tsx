@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { useStore } from "../lib/store";
 import { pushState, turnOffPush, turnOnPush, type PushState } from "../lib/push";
+import { aiAllowance, type AiAllowance } from "../lib/links";
 
 /** Your name, password, notifications, sign out and delete account, all in one place. */
 export default function Account() {
@@ -12,7 +13,8 @@ export default function Account() {
   const [showPw, setShowPw] = useState(false);
   const [push, setPush] = useState<PushState | null>(null);
   const [deleting, setDeleting] = useState(false);
-  useEffect(() => { pushState().then(setPush); }, []);
+  const [ai, setAi] = useState<AiAllowance | null>(null);
+  useEffect(() => { pushState().then(setPush); aiAllowance().then(setAi); }, []);
 
   async function saveName(e: FormEvent) {
     e.preventDefault();
@@ -51,6 +53,14 @@ export default function Account() {
         <div className="field"><label htmlFor="npw">New password</label><div className="addrow"><input id="npw" type={showPw ? "text" : "password"} minLength={6} required value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" /><button className="btn">Change password</button></div>
           <label className="checkrow small"><input type="checkbox" checked={showPw} onChange={(e) => setShowPw(e.target.checked)} /> Show password</label></div>
       </form>
+
+      {ai && (
+        <div className="day"><span className="label" style={{ margin: 0 }}>AI recipe reads</span>
+          <p className="muted small" style={{ margin: 0 }}>{ai.limit === null
+            ? `You've read ${ai.used} recipe${ai.used === 1 ? "" : "s"} with AI. Your account has no total limit.`
+            : `You've used ${Math.min(ai.used, ai.limit)} of your ${ai.limit} free AI recipe reads (photos, files, links and pasted text). Typing recipes in is always free.`}</p>
+        </div>
+      )}
 
       {push && push !== "unsupported" && (
         <div className="day"><span className="label" style={{ margin: 0 }}>Notifications</span>

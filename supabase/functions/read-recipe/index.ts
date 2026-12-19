@@ -1,10 +1,13 @@
 // Reads a recipe from photos (or pasted text) with Claude and returns structured JSON.
-// Needs the ANTHROPIC_API_KEY secret. Only signed-in users can call it, up to DAILY_LIMIT times a day.
+// Needs the ANTHROPIC_API_KEY secret. Only signed-in users can call it, up to DAILY_LIMIT times a day,
+// and each account can read FREE_RECIPES recipes in total unless private.ai_recipe_plans gives it more.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import Anthropic from "npm:@anthropic-ai/sdk";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const DAILY_LIMIT = 40; // photo reads per person per day
+const FREE_RECIPES = 50; // AI-read recipes per free account, ever; must match private.free_ai_recipes()
+const ALL_USED = `You've used all ${FREE_RECIPES} free AI recipe reads on this account. You can still add recipes by typing them in.`;
 const MAX_IMAGES = 12; // pages per recipe; matches the app
 
 const CATEGORIES = ["Breakfast", "Main dish", "Side dish", "Soup & salad", "Appetizer & snack", "Bread & baking", "Dessert", "Drink", "Sauce & dressing", "Other"];
@@ -143,7 +146,7 @@ function pageToText(html: string): string {
 }
 
 type ImageIn = { media_type: "image/jpeg" | "image/png" | "image/webp" | "image/gif"; data: string };
-type Result = { status: number; body: { recipe?: unknown; recipes?: unknown[]; more?: boolean; error?: string } };
+type Result = { status: number; body: { recipe?: unknown; recipes?: unknown[]; more?: boolean; limit_reached?: boolean; error?: string } };
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 Deno.serve(async (req) => {
@@ -158,6 +161,10 @@ Deno.serve(async (req) => {
   const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
   const { data: who } = await admin.auth.getUser(token);
   if (!who?.user) return json({ error: "Sign in to read recipes." }, 401);
+  // Lifetime allowance first, so a refused read doesn't use up the daily count.
+  const { data: left, error: leftErr } = await admin.rpc("ai_recipes_left", { uid: who.user.id });
+  if (leftErr) { console.error(leftErr); return json({ error: "Something went wrong. Try again." }, 500); }
+  if (left !== null && left <= 0) return json({ error: ALL_USED, limit: "total" }, 402);
   const { data: allowed, error: limitErr } = await admin.rpc("bump_ai_usage", { uid: who.user.id, max_per_day: DAILY_LIMIT });
   if (limitErr) { console.error(limitErr); return json({ error: "Something went wrong. Try again." }, 500); }
   if (!allowed) return json({ error: `You've read ${DAILY_LIMIT} recipes today. Try again tomorrow, or type this one in by hand.` }, 429);
@@ -175,8 +182,16 @@ Deno.serve(async (req) => {
     if (error) console.error("draft insert", error.message);
   }
   const work = readRecipe(body).catch((e): Result => { console.error(e); return { status: 502, body: { error: "Something went wrong reading that. Try again." } }; }).then(async (r) => {
+    // Count what was read, and never hand back more than the account has left.
+    if (r.status === 200 && r.body.recipes?.length) {
+      if (typeof left === "number" && r.body.recipes.length > left) {
+        r.body.recipes = r.body.recipes.slice(0, left); r.body.more = false; r.body.limit_reached = true;
+      }
+      const { error } = await admin.rpc("add_ai_recipes", { uid, n: r.body.recipes.length });
+      if (error) console.error("add_ai_recipes", error.message);
+    }
     if (draftId) {
-      const { error } = await admin.from("recipe_drafts").update(r.status === 200 ? { status: "done", recipe: { recipes: r.body.recipes, more: r.body.more } } : { status: "error", error: r.body.error ?? "Something went wrong." }).eq("id", draftId).eq("user_id", uid);
+      const { error } = await admin.from("recipe_drafts").update(r.status === 200 ? { status: "done", recipe: { recipes: r.body.recipes, more: r.body.more, limit_reached: r.body.limit_reached } } : { status: "error", error: r.body.error ?? "Something went wrong." }).eq("id", draftId).eq("user_id", uid);
       if (error) console.error("draft update", error.message);
     }
     return r;
