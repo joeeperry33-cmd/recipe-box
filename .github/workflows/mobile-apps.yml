@@ -1,5 +1,6 @@
 # Builds the Pass the Spoon phone apps (Capacitor: android/ and ios/ wrap the web app built into dist/).
-# Pull requests that touch the app get a compile check. "Run workflow" (Actions tab) builds store files:
+# Pull requests that touch the app get a compile check. Merges to main that touch the app, and "Run workflow"
+# (Actions tab), build store files:
 #   Android: a signed .aab for Google Play (download it from the run's Artifacts), when the keystore secrets are set.
 #   iPhone:  uploads straight to TestFlight, when the App Store Connect secrets are set.
 # Setup (repo Settings > Secrets and variables > Actions):
@@ -18,7 +19,14 @@ on:
         default: both
   pull_request:
     paths: ["src/**", "public/**", "android/**", "ios/**", "firebase/**", "package*.json", "capacitor.config.ts", "vite.config.ts", ".github/workflows/mobile-apps.yml"]
-concurrency: { group: "mobile-${{ github.ref }}", cancel-in-progress: true }
+  # Every merge to main that changes the app also builds store files (same as Run workflow > both).
+  push:
+    branches: [main]
+    paths: ["src/**", "public/**", "android/**", "ios/**", "firebase/**", "package*.json", "capacitor.config.ts", "vite.config.ts", ".github/workflows/mobile-apps.yml"]
+concurrency:
+  group: mobile-${{ github.ref }}
+  # Don't cancel a store build that's mid-upload when another merge lands.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   android:
     if: github.event_name == 'pull_request' || inputs.platform != 'ios'
@@ -37,7 +45,7 @@ jobs:
         run: |
           if [ -n "$GS" ]; then printf '%s' "$GS" > android/app/google-services.json
           elif [ -f firebase/google-services.json ]; then cp firebase/google-services.json android/app/google-services.json
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "::error::Add firebase/google-services.json (or the GOOGLE_SERVICES_JSON secret) first."; exit 1
+          elif [ "${{ github.event_name }}" != "pull_request" ]; then echo "::error::Add firebase/google-services.json (or the GOOGLE_SERVICES_JSON secret) first."; exit 1
           else echo "::warning::No Firebase config yet; building without notifications."; fi
       - run: npx cap sync android
       - name: Build
@@ -48,7 +56,7 @@ jobs:
           ANDROID_KEY_PASSWORD: "${{ secrets.ANDROID_KEY_PASSWORD }}"
         run: |
           cd android
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "$KS" ]; then
+          if [ "${{ github.event_name }}" != "pull_request" ] && [ -n "$KS" ]; then
             # Strip spaces/line breaks a paste can add (e.g. Windows clipboard), then check the result opens.
             printf '%s' "$KS" | tr -d ' \r\n\t' | base64 -d > "$RUNNER_TEMP/upload.jks" \
               || { echo "::error::ANDROID_KEYSTORE_BASE64 isn't valid base64 text. Copy it again from upload.jks and re-save the secret."; exit 1; }
@@ -86,7 +94,7 @@ jobs:
           F=ios/App/App/GoogleService-Info.plist
           if [ -n "$GS" ]; then printf '%s' "$GS" > "$F"
           elif [ -f firebase/GoogleService-Info.plist ]; then cp firebase/GoogleService-Info.plist "$F"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then echo "::error::Add firebase/GoogleService-Info.plist (or the GOOGLE_SERVICE_INFO_PLIST secret) first."; exit 1
+          elif [ "${{ github.event_name }}" != "pull_request" ]; then echo "::error::Add firebase/GoogleService-Info.plist (or the GOOGLE_SERVICE_INFO_PLIST secret) first."; exit 1
           else
             echo "::warning::No Firebase config yet; using a placeholder for the compile check."
             printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?>' '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">' \
@@ -97,7 +105,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -40; exit ${PIPESTATUS[0]}
       - name: Build and upload to TestFlight
-        if: github.event_name == 'workflow_dispatch'
+        if: github.event_name != 'pull_request'
         env:
           KEY_ID: "${{ secrets.APPSTORE_API_KEY_ID }}"
           ISSUER: "${{ secrets.APPSTORE_API_ISSUER_ID }}"

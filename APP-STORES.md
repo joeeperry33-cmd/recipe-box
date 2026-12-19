@@ -12,7 +12,7 @@ The phone apps are the same web app, packaged with [Capacitor](https://capacitor
 The "Mobile apps" workflow (`.github/workflows/mobile-apps.yml`) builds both apps in the cloud, so no Mac or Android Studio is needed.
 
 - Every pull request that touches the app gets a compile check for Android and iPhone.
-- Actions tab > Mobile apps > Run workflow builds store files. Android: a signed `.aab` for Google Play, under the run's Artifacts. iPhone: uploaded straight to TestFlight. The build number is the run number, so it goes up by itself. Change the version name (1.0) in `android/app/build.gradle` and in Xcode's Version field.
+- Every merge to main that changes the app builds store files by itself (Actions tab > Mobile apps > Run workflow does the same by hand). Android: a signed `.aab` for Google Play, under the run's Artifacts. iPhone: uploaded straight to TestFlight. The build number is the run number, so it goes up by itself. Change the version name (1.0) in `android/app/build.gradle` and in Xcode's Version field.
 
 ### One-time setup
 
