@@ -10,6 +10,9 @@ const config: CapacitorConfig = {
   backgroundColor: "#f3f5f1",
   ios: { contentInset: "never" },
   plugins: {
+    // Android: the app is edge-to-edge (viewport-fit=cover), so the CSS keeps clear of the bars.
+    // The hint avoids a layout jump while the page loads.
+    SystemBars: { insetsHandling: "native", initialViewportFitValueHint: "cover" },
     FirebaseMessaging: { presentationOptions: ["alert", "badge", "sound"] },
   },
   experimental: {
