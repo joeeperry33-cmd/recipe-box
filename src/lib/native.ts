@@ -5,7 +5,7 @@ export const isNative = Capacitor.isNativePlatform();
 
 /** The public website. Links people send each other must point here, not at the app's internal address. */
 export const SITE = "https://www.passthespoon.app";
-export const siteOrigin = isNative ? SITE : location.origin;
+export const siteOrigin = isNative || typeof location === "undefined" ? SITE : location.origin;
 
 /** Saves a file and opens the phone's share sheet (Save to Files, Mail, Print...). Used for the PDF in the app. */
 export async function shareFile(name: string, base64: string, title: string) {

@@ -24,7 +24,12 @@
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);margin:0}
-body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+/* Phone apps draw behind the status bar and the Android button bar. Keep the page clear of both
+   and paint a solid strip under each bar so scrolled content never shows through. */
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body::before,body::after{content:"";position:fixed;left:0;right:0;z-index:10;background:var(--bg);pointer-events:none}
+body::before{top:0;height:env(safe-area-inset-top,0px)}
+body::after{bottom:0;height:env(safe-area-inset-bottom,0px)}
 .wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.15}
 button,input,select,textarea{font:inherit;color:inherit}
