@@ -8,6 +8,7 @@ import { myCopyOf, saveCopy } from "../lib/copy";
 import { go } from "../App";
 import { SUPPORT_EMAIL, openEmail } from "../lib/links";
 import { sharePost } from "../lib/sharePost";
+import FriendsSwitch from "../components/FriendsSwitch";
 
 const daysAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
 function when(day: string) {
@@ -72,6 +73,7 @@ export default function Feed() {
 
   return (
     <div className="section">
+      <FriendsSwitch on="feed" />
       <div className="titlebar">
         <div><h2>What everyone's cooking</h2><p className="muted" style={{ margin: "4px 0 0" }}>Meals you and your friends made {span === 7 ? "this past week" : "this past month"}.</p></div>
         {!posting && <div className="btns"><button className="btn primary" onClick={() => setPosting(true)}>+ Post a meal I made</button></div>}
