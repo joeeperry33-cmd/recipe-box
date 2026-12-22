@@ -33,8 +33,6 @@ export default function App() {
   const s = useStore();
   const [page, id] = useRoute();
   const [wantLogin, setWantLogin] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
-  useEffect(() => { setMenuOpen(false); }, [page, id]);
 
   // After signing in from a shared link, go back to that recipe so it can be saved.
   useEffect(() => {
@@ -88,7 +86,15 @@ export default function App() {
     // Hidden once the app runs from the home screen, where it's already installed.
     ...(isInstalled() ? [] : [{ key: "install", href: "#/install", label: "Install app", count: null }]),
   ];
-  const current = sections.find((x) => x.key === tab) ?? sections[0];
+
+  // Phones get a bottom tab bar instead. Feed lives under Friends there, and Install sits in My account.
+  const bottom = [
+    { key: "recipes", href: "#/", label: "Recipes", icon: "📖", on: tab === "recipes", badge: 0 },
+    { key: "plan", href: "#/plan", label: "Plan", icon: "📅", on: tab === "plan", badge: 0 },
+    { key: "list", href: "#/list", label: "List", icon: "🛒", on: tab === "list", badge: 0 },
+    { key: "friends", href: pendingIn > 0 ? "#/friends" : "#/feed", label: "Friends", icon: "👥", on: tab === "feed" || tab === "friends", badge: pendingIn },
+    { key: "account", href: "#/account", label: "Me", icon: "👤", on: tab === "account" || tab === "install", badge: 0 },
+  ];
 
   return (
     <>
@@ -97,26 +103,22 @@ export default function App() {
           <div className="row">
             <a className="brand" href="#/"><span className="tab-mark" aria-hidden="true" />Pass the Spoon</a>
             <div className="spacer" />
-            <a className="btn primary small" href="#/add">+ Add recipe</a>
+            <a className="btn primary small add-wide" href="#/add">+ Add recipe</a>
+            <a className="add-round" href="#/add" aria-label="Add recipe">+</a>
           </div>
           <nav className="tabs" aria-label="Sections">
             {sections.map((x) => <a key={x.key} href={x.href} aria-current={tab === x.key ? "page" : undefined}>{x.label} {x.count}</a>)}
           </nav>
-          {/* On phones the sections are a drop-down menu instead. */}
-          <nav className="menu" aria-label="Sections">
-            <button className="menu-btn" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-              <span className="burger" aria-hidden="true">☰</span> {current.label} {current.count}
-              {current.key !== "friends" && pendingIn > 0 && <span className="count alert" title="Friends">{pendingIn}</span>}
-              <span className="caret" aria-hidden="true">{menuOpen ? "▲" : "▼"}</span>
-            </button>
-            {menuOpen && (
-              <div className="menu-list">
-                {sections.map((x) => <a key={x.key} href={x.href} aria-current={tab === x.key ? "page" : undefined} onClick={() => setMenuOpen(false)}>{x.label} {x.count}</a>)}
-              </div>
-            )}
-          </nav>
         </div>
       </header>
+      <nav className="bottombar no-print" aria-label="Sections">
+        {bottom.map((x) => (
+          <a key={x.key} href={x.href} aria-current={x.on ? "page" : undefined}>
+            <span className="bb-icon" aria-hidden="true">{x.icon}{x.badge > 0 && <span className="bb-badge">{x.badge}</span>}</span>
+            {x.label}
+          </a>
+        ))}
+      </nav>
       <main className="wrap">
         {s.error && <div className="notice warn" style={{ marginTop: 16 }}>{s.error} <button className="btn small" onClick={() => s.reload()}>Try again</button></div>}
         {body}

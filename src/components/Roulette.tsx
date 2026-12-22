@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { uid, type Recipe } from "../lib/recipes";
 import { useStore } from "../lib/store";
 import { dishUrl } from "./DishPhoto";
@@ -8,7 +8,7 @@ const DINNER = ["Main dish", "Soup & salad"];
 const todayName = () => ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][new Date().getDay()];
 
 /** Dinner roulette: spins through recipes and lands on one at random. */
-export default function Roulette({ pool, label = "🎲 Dinner roulette" }: { pool: Recipe[]; label?: string }) {
+export default function Roulette({ pool, label = "🎲 Dinner roulette", className = "chip roulette-btn" }: { pool: Recipe[]; label?: ReactNode; className?: string }) {
   const s = useStore();
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState<Recipe | null>(null);
@@ -48,7 +48,7 @@ export default function Roulette({ pool, label = "🎲 Dinner roulette" }: { poo
 
   return (
     <>
-      <button className="chip roulette-btn" onClick={spin} disabled={!choices.length}>{label}</button>
+      <button className={className} onClick={spin} disabled={!choices.length}>{label}</button>
       {open && shown && (
         <div className="roulette-back" onClick={() => !spinning && setOpen(false)}>
           <div className="card roulette" role="dialog" aria-modal="true" aria-label="Dinner roulette" onClick={(e) => e.stopPropagation()}>

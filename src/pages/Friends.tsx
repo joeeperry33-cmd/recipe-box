@@ -5,6 +5,7 @@ import { supabase } from "../lib/supabase";
 import { nameOf, useStore } from "../lib/store";
 import { APP_NAME, openEmail } from "../lib/links";
 import { alertFriend } from "../lib/push";
+import FriendsSwitch from "../components/FriendsSwitch";
 
 const RESULT: Record<string, string> = {
   sent: "Friend request sent. It goes to their Friends tab, where they tap Accept. If they've turned on notifications, their phone lets them know.",
@@ -103,6 +104,7 @@ export default function Friends() {
 
   return (
     <div className="section">
+      <FriendsSwitch on="friends" />
       <h2>Friends</h2>
       <form className="form" onSubmit={invite}>
         <div className="field"><label htmlFor="fEmail">Add a friend by email</label>
