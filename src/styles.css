@@ -388,7 +388,7 @@ h1,h2,h3{font-weight:600;letter-spacing:0}
 h1 em,h2 em{font-style:italic;font-weight:500;color:var(--gold)}
 .brand{font-family:var(--f-display);font-weight:600;font-size:1.4rem;letter-spacing:0;color:var(--shell-ink)}
 .brand em{font-style:italic;font-weight:500;color:var(--gold)}
-.brand .tab-mark{width:30px;height:30px;border-radius:7px;box-shadow:0 0 0 1px rgba(212,175,114,.7)}
+.brand .tab-mark{width:32px;height:32px}
 header.top,.landing .land-top{background:linear-gradient(180deg,rgba(9,11,10,.70),rgba(9,11,10,.86)),#0d0f0e url(/marble.jpg) center 30%/cover;border-bottom:1px solid rgba(212,175,114,.45);color:var(--shell-ink)}
 header.top .btn,.landing .land-top .btn{color:var(--shell-ink)}
 nav.tabs a{color:var(--shell-muted);font-weight:500;letter-spacing:.02em}
