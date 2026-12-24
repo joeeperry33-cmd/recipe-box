@@ -4,6 +4,7 @@ import { useStore } from "../lib/store";
 import { pushState, turnOffPush, turnOnPush, type PushState } from "../lib/push";
 import { aiAllowance, type AiAllowance } from "../lib/links";
 import { downloadRecipesCsv } from "../lib/recipeCsv";
+import { isInstalled } from "../lib/install";
 
 /** Your name, password, notifications, sign out and delete account, all in one place. */
 export default function Account() {
@@ -52,7 +53,7 @@ export default function Account() {
     <div className="section">
       <h2>My account</h2>
       <p className="muted" style={{ margin: 0 }}>Signed in as {s.session!.user.email}</p>
-      <div className="btns"><a className="btn" href="#/stats">📊 My cooking stats</a><button className="btn" onClick={() => supabase.auth.signOut()}>Sign out</button></div>
+      <div className="btns"><a className="btn" href="#/stats">📊 My cooking stats</a>{!isInstalled() && <a className="btn" href="#/install">📲 Install app</a>}<button className="btn" onClick={() => supabase.auth.signOut()}>Sign out</button></div>
 
       <form className="form" onSubmit={saveName}>
         <div className="field"><label htmlFor="dn">Your name (what friends see)</label><div className="addrow"><input id="dn" value={name} onChange={(e) => setName(e.target.value)} /><button className="btn">Save</button></div></div>
