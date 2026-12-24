@@ -29,6 +29,11 @@ export function useRoute() {
 }
 export const go = (path: string) => { location.hash = "#/" + path; };
 
+// Thin line icons for the phone tab bar.
+const line = (d: string) => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d={d} /></svg>
+);
+
 export default function App() {
   const s = useStore();
   const [page, id] = useRoute();
@@ -45,7 +50,7 @@ export default function App() {
   if (!s.session) {
     if (page === "s" && id && !wantLogin) return (
       <>
-        <header className="top no-print"><div className="wrap"><div className="row"><span className="brand"><span className="tab-mark" aria-hidden="true" />Pass the Spoon</span></div></div></header>
+        <header className="top no-print"><div className="wrap"><div className="row"><span className="brand"><span className="tab-mark" aria-hidden="true" />Pass the <em>Spoon</em></span></div></div></header>
         <main className="wrap"><SharedRecipe token={id} onSignIn={() => setWantLogin(true)} /></main>
       </>
     );
@@ -89,11 +94,11 @@ export default function App() {
 
   // Phones get a bottom tab bar instead. Feed lives under Friends there, and Install sits in My account.
   const bottom = [
-    { key: "recipes", href: "#/", label: "Recipes", icon: "📖", on: tab === "recipes", badge: 0 },
-    { key: "plan", href: "#/plan", label: "Plan", icon: "📅", on: tab === "plan", badge: 0 },
-    { key: "list", href: "#/list", label: "List", icon: "🛒", on: tab === "list", badge: 0 },
-    { key: "friends", href: pendingIn > 0 ? "#/friends" : "#/feed", label: "Friends", icon: "👥", on: tab === "feed" || tab === "friends", badge: pendingIn },
-    { key: "account", href: "#/account", label: "Me", icon: "👤", on: tab === "account" || tab === "install", badge: 0 },
+    { key: "recipes", href: "#/", label: "Recipes", icon: line("M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5V19c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5z M12 6v13.5"), on: tab === "recipes", badge: 0 },
+    { key: "plan", href: "#/plan", label: "Plan", icon: line("M4 6.5h16V20H4z M4 10.5h16 M8 4v4 M16 4v4 M8 14h2 M14 14h2 M8 17h2"), on: tab === "plan", badge: 0 },
+    { key: "list", href: "#/list", label: "List", icon: line("M6 4h12v16H6z M9 9h6 M9 12.5h6 M9 16h4"), on: tab === "list", badge: 0 },
+    { key: "friends", href: pendingIn > 0 ? "#/friends" : "#/feed", label: "Friends", icon: line("M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M3.5 19c.5-3.2 2.7-5 5.5-5s5 1.8 5.5 5 M16 11a2.6 2.6 0 1 0 0-5.2 M17 14c2 .4 3.3 2.1 3.6 5"), on: tab === "feed" || tab === "friends", badge: pendingIn },
+    { key: "account", href: "#/account", label: "Me", icon: line("M12 12a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6"), on: tab === "account" || tab === "install", badge: 0 },
   ];
 
   return (
@@ -101,7 +106,7 @@ export default function App() {
       <header className="top no-print">
         <div className="wrap">
           <div className="row">
-            <a className="brand" href="#/"><span className="tab-mark" aria-hidden="true" />Pass the Spoon</a>
+            <a className="brand" href="#/"><span className="tab-mark" aria-hidden="true" />Pass the <em>Spoon</em></a>
             <div className="spacer" />
             <a className="btn primary small add-wide" href="#/add">+ Add recipe</a>
             <a className="add-round" href="#/add" aria-label="Add recipe">+</a>
