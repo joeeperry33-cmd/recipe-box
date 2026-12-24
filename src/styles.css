@@ -500,3 +500,9 @@ nav.bottombar a[aria-current="page"] .bb-icon svg{stroke-width:1.9}
 .menu-list small{font-weight:400;font-size:.85rem;color:var(--muted)}
 .menu-list .switch{min-height:50px;border-radius:12px;padding:6px 14px}
 .menu-list .danger{color:var(--danger);border-color:var(--danger)}
+.cook-row{display:flex;flex-wrap:wrap;gap:8px}
+.cook-row .switch{flex:1 1 auto;min-height:44px;padding:6px 8px;gap:7px;white-space:nowrap;font-size:.85rem;letter-spacing:0;border-radius:12px}
+.cook-row .switch input{flex:none;width:34px;height:20px}
+.cook-row .switch input::after{width:14px;height:14px}
+.cook-row .switch input:checked::after{left:17px}
+@media (min-width:641px){.cook-row{max-width:520px}}

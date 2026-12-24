@@ -163,6 +163,10 @@ export default function RecipeView({ id }: { id: string }) {
         <div className="actions no-print">
           {!mine && (myCopy ? <a className="btn inplan wide" href={"#/r/" + myCopy.id}>✓ In my box: open my copy</a>
             : <button className="btn primary wide" disabled={saving} onClick={copyToMine}>{saving ? "Saving…" : "Save to my recipe box"}</button>)}
+          <div className="cook-row">
+            <label className="switch"><input type="checkbox" checked={awake} onChange={(e) => { setAwake(e.target.checked); if (e.target.checked) s.toast("Screen will stay on while this recipe is open."); }} /> Keep screen on</label>
+            <label className="switch"><input type="checkbox" checked={big} onChange={(e) => setBig(e.target.checked)} /> Big text</label>
+          </div>
           <div className="act-row">
             <button className={"act" + (planned ? " on" : "")} onClick={togglePlan} aria-pressed={planned}>
               {icon(planned ? ICON.check : ICON.plan)}<span>{planned ? "In meal plan" : "Meal plan"}</span>
@@ -177,12 +181,6 @@ export default function RecipeView({ id }: { id: string }) {
             )}
             <button className="act" onClick={() => setMenu("more")} aria-haspopup="dialog">{icon(ICON.more)}<span>More</span></button>
           </div>
-          {(awake || big) && (
-            <div className="chips">
-              {awake && <button className="chip on-filter" onClick={() => setAwake(false)} aria-label="Stop keeping the screen on">☀ Screen stays on ✕</button>}
-              {big && <button className="chip on-filter" onClick={() => setBig(false)} aria-label="Turn off big text">Big text ✕</button>}
-            </div>
-          )}
         </div>
         {menu && (
           <div className="sheet-back no-print" onClick={() => setMenu(null)}>
@@ -200,8 +198,6 @@ export default function RecipeView({ id }: { id: string }) {
                 </div>
               ) : (
                 <div className="menu-list">
-                  <label className="switch"><input type="checkbox" checked={awake} onChange={(e) => { setAwake(e.target.checked); if (e.target.checked) s.toast("Screen will stay on while this recipe is open."); }} /> Keep screen on</label>
-                  <label className="switch"><input type="checkbox" checked={big} onChange={(e) => setBig(e.target.checked)} /> Big text</label>
                   <button onClick={() => { setMenu(null); setTimeout(() => window.print(), 50); }}>Print</button>
                   {mine && <a href={"#/edit/" + r.id} onClick={() => setMenu(null)}>Edit recipe</a>}
                   {mine && <button className="danger" onClick={() => { setMenu(null); setConfirmDel(true); }}>Delete recipe</button>}
