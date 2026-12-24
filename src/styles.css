@@ -482,3 +482,21 @@ nav.bottombar a[aria-current="page"] .bb-icon svg{stroke-width:1.9}
 .ficon{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(212,175,114,.35)}
 .landing .start .form{border:1px solid var(--line)}
 @media print{#root::before{display:none}body{background:#fff}h1 em,h2 em,.brand em{color:inherit}}
+
+/* Recipe page: one compact row of actions; Share and More open sheets */
+.markrow{flex-wrap:nowrap;justify-content:space-between}
+.markrow .heart{position:static;flex:none;width:44px;height:44px}
+.actions{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.actions .wide{width:100%}
+.act-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.act{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:64px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:600;font-size:.8rem;line-height:1.15;text-align:center;letter-spacing:.01em}
+.act svg{color:var(--accent);flex:none}
+.act:hover{border-color:var(--mustard)}
+.act.on{background:var(--brass);border-color:transparent;color:#17130d}
+.act.on svg{color:#17130d}
+@media (min-width:641px){.act-row{max-width:520px}}
+.menu-list{display:flex;flex-direction:column;gap:8px}
+.menu-list>button,.menu-list>a{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:12px 14px;min-height:50px;justify-content:center;font-weight:600;font-size:1rem;text-decoration:none}
+.menu-list small{font-weight:400;font-size:.85rem;color:var(--muted)}
+.menu-list .switch{min-height:50px;border-radius:12px;padding:6px 14px}
+.menu-list .danger{color:var(--danger);border-color:var(--danger)}

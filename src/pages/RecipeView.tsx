@@ -29,6 +29,18 @@ function useWakeLock(on: boolean, onFail: (msg: string) => void) {
   }, [on, onFail]);
 }
 
+// Thin line icons for the recipe action row, matching the tab bar.
+const ICON = {
+  plan: "M4 6.5h16v13H4zM4 10.5h16M8.5 4v4M15.5 4v4M12 13v4M10 15h4",
+  check: "M4 6.5h16v13H4zM4 10.5h16M8.5 4v4M15.5 4v4M9 15l2 2 4-4",
+  pan: "M3 12.5a6.5 6.5 0 0 0 13 0zM16 12.5h5M7 8c0-1 1-1.5 1-2.5M11 8c0-1 1-1.5 1-2.5",
+  share: "M12 3.5v11M8 7.5l4-4 4 4M6 11H5v9.5h14V11h-1",
+  more: "M4.2 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0M17.2 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0",
+};
+const icon = (d: string) => (
+  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+);
+
 export default function RecipeView({ id }: { id: string }) {
   const s = useStore();
   const myId = s.session!.user.id;
@@ -42,6 +54,7 @@ export default function RecipeView({ id }: { id: string }) {
   const [photos, setPhotos] = useState<string[]>([]);
   const [made, setMade] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [menu, setMenu] = useState<"share" | "more" | null>(null);
   const failRef = useRef((m: string) => { s.toast(m); setAwake(false); });
   useWakeLock(awake, failRef.current);
 
@@ -49,6 +62,14 @@ export default function RecipeView({ id }: { id: string }) {
     if (!r || r.owner_id !== myId || !r.photo_paths?.length) { setPhotos([]); return; }
     supabase.storage.from("recipe-photos").createSignedUrls(r.photo_paths, 3600).then(({ data }) => setPhotos((data ?? []).map((d) => d.signedUrl).filter(Boolean) as string[]));
   }, [r, myId]);
+
+  // Escape closes the Share / More sheet.
+  useEffect(() => {
+    if (!menu) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenu(null); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menu]);
 
   if (!r) return <div className="section"><p className="muted">{s.loading ? "Loading recipe…" : "This recipe isn't in your box any more."}</p><a className="btn" href="#/">Back to recipes</a></div>;
 
@@ -136,24 +157,59 @@ export default function RecipeView({ id }: { id: string }) {
             {!mine && <span>Shared by {nameOf(s.people.get(r.owner_id))}</span>}
             {savedFrom && savedFrom.owner_id !== myId && <span>Saved from <a href={"#/r/" + savedFrom.id}>{nameOf(s.people.get(savedFrom.owner_id))}'s recipe</a></span>}
           </div>
-          <div className="markrow no-print"><Stars recipeId={r.id} title={r.title} /><Heart recipeId={r.id} title={r.title} withText /></div>
+          <div className="markrow no-print"><Stars recipeId={r.id} title={r.title} /><Heart recipeId={r.id} title={r.title} /></div>
           {r.tags?.length > 0 && <div className="chips">{r.tags.map((t) => <span className="tag" key={t}>{t}</span>)}</div>}
         </div>
-        <div className="toolbar no-print">
-          <label className="switch"><input type="checkbox" checked={awake} onChange={(e) => { setAwake(e.target.checked); if (e.target.checked) s.toast("Screen will stay on while this recipe is open."); }} /> Keep screen on</label>
-          <label className="switch"><input type="checkbox" checked={big} onChange={(e) => setBig(e.target.checked)} /> Big text</label>
-          <button className={"btn" + (planned ? " inplan" : "")} onClick={togglePlan}>{planned ? "✓ In meal plan" : "+ Add to meal plan"}</button>
-          <button className="btn" onClick={() => setMade((v) => !v)} aria-expanded={made}>🍳 I made this</button>
-          <button className="btn" onClick={() => window.print()}>Print</button>
-          {mine && <button className="btn" onClick={() => setSharing((v) => !v)} aria-expanded={sharing}>Share with friends</button>}
-          {mine && <button className="btn" onClick={emailLink} title={`Opens your email with a link to this recipe and to ${APP_NAME}`}>Email a link</button>}
-          {mine && <button className="btn" onClick={copyLink}>Copy link</button>}
-          <button className="btn" onClick={shareSheet}>Send as text</button>
-          {!mine && (myCopy ? <a className="btn inplan" href={"#/r/" + myCopy.id}>✓ In my box: open my copy</a>
-            : <button className="btn primary" disabled={saving} onClick={copyToMine}>{saving ? "Saving…" : "Save to my recipe box"}</button>)}
-          {mine && <a className="btn" href={"#/edit/" + r.id}>Edit</a>}
-          {mine && <button className="btn danger" onClick={() => setConfirmDel(true)}>Delete</button>}
+        <div className="actions no-print">
+          {!mine && (myCopy ? <a className="btn inplan wide" href={"#/r/" + myCopy.id}>✓ In my box: open my copy</a>
+            : <button className="btn primary wide" disabled={saving} onClick={copyToMine}>{saving ? "Saving…" : "Save to my recipe box"}</button>)}
+          <div className="act-row">
+            <button className={"act" + (planned ? " on" : "")} onClick={togglePlan} aria-pressed={planned}>
+              {icon(planned ? ICON.check : ICON.plan)}<span>{planned ? "In meal plan" : "Meal plan"}</span>
+            </button>
+            <button className={"act" + (made ? " on" : "")} onClick={() => setMade((v) => !v)} aria-expanded={made}>
+              {icon(ICON.pan)}<span>I made this</span>
+            </button>
+            {mine ? (
+              <button className="act" onClick={() => setMenu("share")} aria-haspopup="dialog">{icon(ICON.share)}<span>Share</span></button>
+            ) : (
+              <button className="act" onClick={shareSheet}>{icon(ICON.share)}<span>Send as text</span></button>
+            )}
+            <button className="act" onClick={() => setMenu("more")} aria-haspopup="dialog">{icon(ICON.more)}<span>More</span></button>
+          </div>
+          {(awake || big) && (
+            <div className="chips">
+              {awake && <button className="chip on-filter" onClick={() => setAwake(false)} aria-label="Stop keeping the screen on">☀ Screen stays on ✕</button>}
+              {big && <button className="chip on-filter" onClick={() => setBig(false)} aria-label="Turn off big text">Big text ✕</button>}
+            </div>
+          )}
         </div>
+        {menu && (
+          <div className="sheet-back no-print" onClick={() => setMenu(null)}>
+            <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="menu-title" onClick={(e) => e.stopPropagation()}>
+              <div className="sheet-head">
+                <h2 id="menu-title">{menu === "share" ? "Share this recipe" : "More"}</h2>
+                <button className="btn ghost small" onClick={() => setMenu(null)} aria-label="Close">✕</button>
+              </div>
+              {menu === "share" ? (
+                <div className="menu-list">
+                  <button onClick={() => { setMenu(null); setSharing(true); }}>Share with friends<small>Pick friends to see it in their box</small></button>
+                  <button onClick={() => { setMenu(null); emailLink(); }} title={`Opens your email with a link to this recipe and to ${APP_NAME}`}>Email a link<small>Opens your email with a link anyone can read</small></button>
+                  <button onClick={() => { setMenu(null); copyLink(); }}>Copy link<small>Paste it anywhere</small></button>
+                  <button onClick={() => { setMenu(null); shareSheet(); }}>Send as text<small>The whole recipe, written out</small></button>
+                </div>
+              ) : (
+                <div className="menu-list">
+                  <label className="switch"><input type="checkbox" checked={awake} onChange={(e) => { setAwake(e.target.checked); if (e.target.checked) s.toast("Screen will stay on while this recipe is open."); }} /> Keep screen on</label>
+                  <label className="switch"><input type="checkbox" checked={big} onChange={(e) => setBig(e.target.checked)} /> Big text</label>
+                  <button onClick={() => { setMenu(null); setTimeout(() => window.print(), 50); }}>Print</button>
+                  {mine && <a href={"#/edit/" + r.id} onClick={() => setMenu(null)}>Edit recipe</a>}
+                  {mine && <button className="danger" onClick={() => { setMenu(null); setConfirmDel(true); }}>Delete recipe</button>}
+                </div>
+              )}
+            </div>
+          </div>
+        )}
         {confirmDel && (
           <div className="pad no-print"><div className="confirm">
             <span>Delete “{r.title}”? Friends you shared it with lose it too.</span>
