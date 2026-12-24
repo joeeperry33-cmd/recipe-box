@@ -1,26 +1,26 @@
 /* Layout: a recipe-card box. Sticky tab bar, one column of index cards; a card opens full width for cooking. */
 :root{
-  /* Gourmet kitchen look (Dec 2026): black marble, charcoal cards, brass and gold, Playfair Display + Jost.
-     Matches the store listing images. The app is dark on every phone; [data-theme="light"] is an ivory
-     variant (same marble header and tab bar, light reading surfaces) kept ready in case it's wanted. */
+  /* Gourmet kitchen look (Dec 2026), matching the store listing images: black marble header and tab bar,
+     ivory reading pages, brass and gold accents, Playfair Display + Jost. JP picked ivory pages over all-dark.
+     [data-theme="dark"] keeps the all-dark version (charcoal pages) ready; nothing turns it on. */
+  --bg:#f5f0e6; --card:#fffdf8; --ink:#1f1b16; --muted:#665d50; --line:#e2d8c7;
+  --rule:#efe6d6; --margin:#c9a76b;
+  --accent:#86652f; --accent-ink:#fffaf0; --accent-soft:#f0e6d2;
+  --mustard:#8f6c33; --danger:#b23a2e; --danger-soft:#f8e3e0;
+  --gold:#e2c08a; --brass:linear-gradient(145deg,#e6c993,#b08a4a 55%,#d9bb85);
+  --shell:#0d0f0e; --shell-ink:#f6f1e7; --shell-muted:#a39d91;
+  --shadow:0 1px 2px rgba(60,45,20,.08),0 6px 18px rgba(60,45,20,.08);
+  --f-display:"Playfair Display",Georgia,"Times New Roman",serif;
+  --f-body:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-type:var(--f-body); /* recipe text uses the same face as the rest of the app */
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
   --bg:#0f1110; --card:#1a1c1b; --ink:#f3eee4; --muted:#aba497; --line:#34312b;
   --rule:#272520; --margin:#8a6a3a;
   --accent:#e2c08a; --accent-ink:#17130d; --accent-soft:#29241b;
   --mustard:#d4af72; --danger:#ef8a7e; --danger-soft:#3a2220;
-  --gold:#e2c08a; --brass:linear-gradient(145deg,#e6c993,#b08a4a 55%,#d9bb85);
-  --shell:#0d0f0e; --shell-ink:#f6f1e7; --shell-muted:#a39d91;
-  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.28);
-  --f-display:"Playfair Display",Georgia,"Times New Roman",serif;
-  --f-body:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-type:var(--f-body); /* recipe text uses the same face as the rest of the app */
-  color-scheme:dark;
-}
-:root[data-theme="light"]{
-  --bg:#f5f0e6; --card:#fffdf8; --ink:#1f1b16; --muted:#665d50; --line:#e2d8c7;
-  --rule:#efe6d6; --margin:#c9a76b;
-  --accent:#86652f; --accent-ink:#fffaf0; --accent-soft:#f0e6d2;
-  --mustard:#b08a4a; --danger:#b23a2e; --danger-soft:#f8e3e0;
-  --shadow:0 1px 2px rgba(60,45,20,.08),0 6px 18px rgba(60,45,20,.08); color-scheme:light }
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.28); color-scheme:dark }
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);margin:0}
@@ -381,9 +381,9 @@ nav.bottombar a[aria-current="page"] .bb-icon{filter:none;opacity:1}
 }
 
 /* ---------- Gourmet look: marble shell, brass edges, serif headings ---------- */
-#root::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(9,11,10,.80),rgba(9,11,10,.92)),#0d0f0e url(/marble.jpg) center/cover no-repeat}
-:root[data-theme="light"] #root::before{background:var(--bg)}
-body{background:var(--shell);letter-spacing:.005em}
+#root::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg)}
+:root[data-theme="dark"] #root::before{background:linear-gradient(180deg,rgba(9,11,10,.80),rgba(9,11,10,.92)),#0d0f0e url(/marble.jpg) center/cover no-repeat}
+body{letter-spacing:.005em}
 h1,h2,h3{font-weight:600;letter-spacing:0}
 h1 em,h2 em{font-style:italic;font-weight:500;color:var(--gold)}
 .brand{font-family:var(--f-display);font-weight:600;font-size:1.4rem;letter-spacing:0;color:var(--shell-ink)}

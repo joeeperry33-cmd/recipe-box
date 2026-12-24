@@ -14,7 +14,7 @@ export default defineConfig({
         short_name: "Pass the Spoon",
         description: "Snap your paper recipes, plan the week, and shop from one list.",
         theme_color: "#0d0f0e",
-        background_color: "#0d0f0e",
+        background_color: "#f5f0e6",
         display: "standalone",
         start_url: "/",
         // Lets Android's Share menu send a recipe web page straight into the app.
