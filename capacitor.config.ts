@@ -7,12 +7,12 @@ const config: CapacitorConfig = {
   appId: "app.passthespoon",
   appName: "Pass the Spoon",
   webDir: "dist",
-  backgroundColor: "#f3f5f1",
+  backgroundColor: "#f5f0e6",
   ios: { contentInset: "never" },
   plugins: {
     // Android: the app is edge-to-edge (viewport-fit=cover), so the CSS keeps clear of the bars.
-    // The hint avoids a layout jump while the page loads.
-    SystemBars: { insetsHandling: "native", initialViewportFitValueHint: "cover" },
+    // The hint avoids a layout jump while the page loads. The bars sit over the dark marble header and tab bar, so they get light icons.
+    SystemBars: { insetsHandling: "native", initialViewportFitValueHint: "cover", style: "DARK" },
     FirebaseMessaging: { presentationOptions: ["alert", "badge", "sound"] },
   },
   experimental: {

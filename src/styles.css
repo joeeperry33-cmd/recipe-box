@@ -1,33 +1,33 @@
 /* Layout: a recipe-card box. Sticky tab bar, one column of index cards; a card opens full width for cooking. */
 :root{
-  --bg:#f3f5f1; --card:#ffffff; --ink:#1d2a24; --muted:#5d6b63; --line:#d9e0da;
-  --rule:#c9d9e8; --margin:#e7a3a3;
-  --accent:#2f6b47; --accent-ink:#ffffff; --accent-soft:#e2efe6;
-  --mustard:#c9921a; --danger:#b23a2e; --danger-soft:#f8e3e0;
-  --shadow:0 1px 2px rgba(29,42,36,.08),0 4px 14px rgba(29,42,36,.06);
-  --f-display:"Bricolage Grotesque",system-ui,sans-serif;
-  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* Gourmet kitchen look (Dec 2026), matching the store listing images: black marble header and tab bar,
+     ivory reading pages, brass and gold accents, Playfair Display + Jost. JP picked ivory pages over all-dark.
+     [data-theme="dark"] keeps the all-dark version (charcoal pages) ready; nothing turns it on. */
+  --bg:#f5f0e6; --card:#fffdf8; --ink:#1f1b16; --muted:#665d50; --line:#e2d8c7;
+  --rule:#efe6d6; --margin:#c9a76b;
+  --accent:#86652f; --accent-ink:#fffaf0; --accent-soft:#f0e6d2;
+  --mustard:#8f6c33; --danger:#b23a2e; --danger-soft:#f8e3e0;
+  --gold:#e2c08a; --brass:linear-gradient(145deg,#e6c993,#b08a4a 55%,#d9bb85);
+  --shell:#0d0f0e; --shell-ink:#f6f1e7; --shell-muted:#a39d91;
+  --shadow:0 1px 2px rgba(60,45,20,.08),0 6px 18px rgba(60,45,20,.08);
+  --f-display:"Playfair Display",Georgia,"Times New Roman",serif;
+  --f-body:"Jost",system-ui,-apple-system,"Segoe UI",sans-serif;
   --f-type:var(--f-body); /* recipe text uses the same face as the rest of the app */
+  color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#141a17; --card:#1c2420; --ink:#e6ece8; --muted:#9aa9a0; --line:#2e3a34;
-  --rule:#2a3a48; --margin:#6e3b3b;
-  --accent:#6fbf8b; --accent-ink:#0f1a14; --accent-soft:#22352a;
-  --mustard:#e2b44a; --danger:#ef8a7e; --danger-soft:#3a2220;
-  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark }}
 :root[data-theme="dark"]{
-  --bg:#141a17; --card:#1c2420; --ink:#e6ece8; --muted:#9aa9a0; --line:#2e3a34;
-  --rule:#2a3a48; --margin:#6e3b3b;
-  --accent:#6fbf8b; --accent-ink:#0f1a14; --accent-soft:#22352a;
-  --mustard:#e2b44a; --danger:#ef8a7e; --danger-soft:#3a2220;
-  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark }
+  --bg:#0f1110; --card:#1a1c1b; --ink:#f3eee4; --muted:#aba497; --line:#34312b;
+  --rule:#272520; --margin:#8a6a3a;
+  --accent:#e2c08a; --accent-ink:#17130d; --accent-soft:#29241b;
+  --mustard:#d4af72; --danger:#ef8a7e; --danger-soft:#3a2220;
+  --shadow:0 1px 2px rgba(0,0,0,.45),0 8px 24px rgba(0,0,0,.28); color-scheme:dark }
 
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--f-body);margin:0}
 /* Phone apps draw behind the status bar and the Android button bar. Keep the page clear of both
    and paint a solid strip under each bar so scrolled content never shows through. */
 body{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-body::before,body::after{content:"";position:fixed;left:0;right:0;z-index:10;background:var(--bg);pointer-events:none}
+body::before,body::after{content:"";position:fixed;left:0;right:0;z-index:10;background:var(--shell);pointer-events:none}
 body::before{top:0;height:env(safe-area-inset-top,0px)}
 body::after{bottom:0;height:env(safe-area-inset-bottom,0px)}
 .wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 96px}
@@ -379,3 +379,106 @@ nav.bottombar a[aria-current="page"] .bb-icon{filter:none;opacity:1}
   .hero-art{min-height:300px;max-width:380px;width:100%;justify-self:center}
   .hero .btns .btn{flex:1 1 auto}
 }
+
+/* ---------- Gourmet look: marble shell, brass edges, serif headings ---------- */
+#root::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg)}
+:root[data-theme="dark"] #root::before{background:linear-gradient(180deg,rgba(9,11,10,.80),rgba(9,11,10,.92)),#0d0f0e url(/marble.jpg) center/cover no-repeat}
+body{letter-spacing:.005em}
+h1,h2,h3{font-weight:600;letter-spacing:0}
+h1 em,h2 em{font-style:italic;font-weight:500;color:var(--gold)}
+.brand{font-family:var(--f-display);font-weight:600;font-size:1.4rem;letter-spacing:0;color:var(--shell-ink)}
+.brand em{font-style:italic;font-weight:500;color:var(--gold)}
+.brand .tab-mark{width:32px;height:32px}
+header.top,.landing .land-top{background:linear-gradient(180deg,rgba(9,11,10,.70),rgba(9,11,10,.86)),#0d0f0e url(/marble.jpg) center 30%/cover;border-bottom:1px solid rgba(212,175,114,.45);color:var(--shell-ink)}
+header.top .btn,.landing .land-top .btn{color:var(--shell-ink)}
+nav.tabs a{color:var(--shell-muted);font-weight:500;letter-spacing:.02em}
+nav.tabs a[aria-current="page"]{background:var(--brass);color:#17130d}
+nav.tabs .count{background:rgba(226,192,138,.16);color:var(--gold)}
+nav.tabs a[aria-current="page"] .count{background:rgba(23,19,13,.18);color:#17130d}
+.add-round{background:var(--brass);color:#17130d;font-weight:500;box-shadow:0 0 0 1px rgba(255,240,210,.25),0 4px 12px rgba(0,0,0,.4)}
+
+/* Buttons and controls */
+.btn{font-weight:600;letter-spacing:.02em;border-radius:10px}
+.btn:hover{border-color:var(--mustard)}
+.btn.primary{background:var(--brass);color:#17130d;border-color:transparent;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.btn.ghost{color:var(--accent)}
+.btn.danger{color:var(--danger)}
+.count{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.seg button,.seg a{font-weight:600}
+.seg button[aria-pressed="true"],.seg a[aria-current="page"]{background:var(--brass);color:#17130d}
+.seg button[aria-pressed="true"] .count,.seg a[aria-current="page"] .count{background:rgba(23,19,13,.18);color:#17130d}
+.chip{font-weight:600}
+.chip[aria-pressed="true"]{background:var(--brass);border-color:transparent;color:#17130d}
+.filter-btn{font-weight:600}
+.search input,.addrow input,.field input,.field select,.field textarea,.chat-input textarea{border-color:var(--line)}
+.search input::placeholder,.addrow input::placeholder,textarea::placeholder{color:var(--muted)}
+.switch input:checked{background:var(--mustard)}
+.inplan{background:var(--brass)!important;border-color:transparent!important;color:#17130d!important}
+
+/* Small-caps labels with gold hairlines, like the store images */
+.label,.rcard .cat,.demo-card .cat,.aisle h3,.eyebrow{font-family:var(--f-body);font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--mustard)}
+.rcard .cat{font-size:.72rem}
+.eyebrow{display:flex;align-items:center;gap:12px;font-size:.78rem;letter-spacing:.28em}
+.eyebrow::before,.eyebrow::after{content:"";width:36px;height:1px;background:var(--mustard)}
+.eyebrow::after{display:none}
+
+/* Recipe cards */
+.rcard{border-radius:12px;border:1px solid var(--line);box-shadow:var(--shadow)}
+.rcard .head{border-bottom:1px solid var(--margin)}
+.rcard h3{font-size:1.3rem}
+.rcard .lines{font-size:.88rem}
+.rcard-photo{border-bottom:1px solid rgba(212,175,114,.35)}
+.stars button.on,.stars-shown{color:#d9b16f}
+.heart{background:var(--card);border-color:var(--line)}
+.plan-toggle.btn{background:rgba(13,15,14,.78);color:#f6f1e7;border-color:rgba(212,175,114,.55);backdrop-filter:blur(4px)}
+.roulette-banner{background:var(--accent-soft);border:1px solid rgba(212,175,114,.35);font-weight:500}
+.roulette-banner .go{color:var(--accent);font-weight:600}
+.empty{border-color:var(--margin)}
+
+/* Recipe page */
+.detail{border:1px solid var(--line);border-radius:12px}
+.detail .head{border-bottom:1px solid var(--margin)}
+.detail h2{font-weight:600}
+.tag{background:var(--accent-soft);color:var(--accent)}
+.steps li::before{font-family:var(--f-display);font-style:italic;font-weight:500;color:var(--mustard);font-size:1.45rem}
+.qty{font-weight:600}
+.ings li{border-bottom-color:var(--line)}
+.ings li input,.checkrow input,.item input[type=checkbox]{accent-color:var(--mustard)}
+
+/* Cards, sheets, plan, list, feed */
+.card,.day,.form,.share-cta,.listpaper,.feature,.sheet{border:1px solid var(--line)}
+.card h3,.day h3{font-size:1.15rem}
+.listpaper{border-radius:12px}
+.notice,.sharebox,.staples{background:var(--accent-soft);border:1px solid rgba(212,175,114,.25)}
+.notice.warn{border-color:transparent}
+.sheet{border-top:2px solid var(--mustard)}
+.avatar{background:var(--brass);color:#17130d;font-family:var(--f-display);font-weight:600}
+.bubble.user{background:var(--brass);color:#17130d}
+.bubble.assistant{background:var(--accent-soft);border:1px solid rgba(212,175,114,.2)}
+.bar-fill{background:var(--brass)}
+.tile .big{font-family:var(--f-display);font-weight:600;color:var(--gold)}
+.toast{background:var(--brass);color:#17130d}
+.dish{border:1px solid var(--line)}
+
+/* Phone tab bar: charcoal with a brass hairline and thin gold line icons */
+nav.bottombar{background:rgba(13,15,14,.96);border-top:1px solid rgba(212,175,114,.45);backdrop-filter:blur(8px)}
+nav.bottombar a{color:var(--shell-muted);font-weight:500;letter-spacing:.04em;font-size:.7rem;gap:3px}
+nav.bottombar .bb-icon{filter:none;opacity:1;line-height:0}
+nav.bottombar a[aria-current="page"]{color:var(--gold)}
+nav.bottombar a[aria-current="page"] .bb-icon svg{stroke-width:1.9}
+.bb-badge{line-height:1.4;top:-6px}
+
+/* Signed-out landing page */
+.hero{background:linear-gradient(180deg,rgba(9,11,10,.55),rgba(9,11,10,.85)),#0d0f0e url(/marble.jpg) center/cover;color:var(--shell-ink);border-bottom:1px solid rgba(212,175,114,.4)}
+.hero h1{font-weight:600;letter-spacing:0;font-size:clamp(2.2rem,6.5vw,3.4rem);line-height:1.08}
+.hero h1 em{display:block}
+.hero .lede{color:#d8d1c3}
+.hero .btn:not(.primary){background:transparent;color:var(--shell-ink);border-color:rgba(212,175,114,.6)}
+.demo-card,.demo-post{background:#1a1c1b;color:#f3eee4;border:1px solid #34312b}
+.demo-card .head{border-bottom:1px solid #8a6a3a}
+.demo-card .lines{background:repeating-linear-gradient(#1a1c1b 0 25px,#272520 25px 26px);color:#aba497}
+.demo-post div span{color:#aba497}
+.features>h2{font-weight:600}
+.ficon{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(212,175,114,.35)}
+.landing .start .form{border:1px solid var(--line)}
+@media print{#root::before{display:none}body{background:#fff}h1 em,h2 em,.brand em{color:inherit}}

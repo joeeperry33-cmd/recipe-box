@@ -41,7 +41,7 @@ export default function Login() {
     <div className="landing">
       <header className="land-top">
         <div className="wrap row">
-          <span className="brand"><span className="tab-mark" aria-hidden="true" />Pass the Spoon</span>
+          <span className="brand"><span className="tab-mark" aria-hidden="true" />Pass the <em>Spoon</em></span>
           <div className="spacer" />
           <button className="btn ghost small" onClick={() => start("in")}>Sign in</button>
         </div>
@@ -51,7 +51,7 @@ export default function Login() {
         <div className="wrap hero-grid">
           <div className="hero-copy">
             <p className="eyebrow">Your family recipe box</p>
-            <h1>Keep the recipes you love. Pass them on.</h1>
+            <h1>Keep the recipes you love. <em>Pass them on.</em></h1>
             <p className="lede">Snap a photo of any recipe card and it's typed up for you. Plan the week, shop from one list, and share favorites with the people you cook for.</p>
             <div className="btns">
               <button className="btn primary big" onClick={() => start("up")}>Start your recipe box</button>
