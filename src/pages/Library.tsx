@@ -4,6 +4,7 @@ import { CATEGORIES, ingText, uid } from "../lib/recipes";
 import { nameOf, useStore } from "../lib/store";
 import { Heart, StarsShown } from "../components/Marks";
 import Roulette from "../components/Roulette";
+import UseWhatIHave from "../components/UseWhatIHave";
 
 export default function Library() {
   const s = useStore();
@@ -73,8 +74,11 @@ export default function Library() {
         </div>
       )}
       {pool.length > 1 && (
-        <Roulette pool={cat === "All" && !favOnly && !q.trim() ? pool : shown} className="roulette-banner"
-          label={<>🎲 Can't decide what's for dinner?<span className="go">Spin ›</span></>} />
+        <div className="dinner-row">
+          <Roulette pool={cat === "All" && !favOnly && !q.trim() ? pool : shown} className="roulette-banner"
+            label={<><span aria-hidden="true">🎲</span><span className="long">Spin for dinner</span><span className="short">Spin</span></>} />
+          <UseWhatIHave pool={pool} className="roulette-banner" />
+        </div>
       )}
       {filtering && (
         <div className="sheet-back" onClick={() => setFiltering(false)}>

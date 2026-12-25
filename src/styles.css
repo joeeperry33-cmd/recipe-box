@@ -515,3 +515,16 @@ nav.bottombar a[aria-current="page"] .bb-icon svg{stroke-width:1.9}
 .cook-row .switch input::after{width:14px;height:14px}
 .cook-row .switch input:checked::after{left:17px}
 @media (min-width:641px){.cook-row{max-width:520px}}
+
+/* Recipes home: "Spin for dinner" and "Use what I have" side by side, each one slim line at any text size.
+   When a button is too narrow for its words it switches to the short label. */
+.dinner-row{display:flex;gap:8px}
+.dinner-row>button{flex:1 1 0;min-width:0;container-type:inline-size;justify-content:center;white-space:nowrap;gap:7px;padding:11px 8px;line-height:1.25}
+.dinner-row .short{display:none}
+@container (max-width:150px){.dinner-row .long{display:none}.dinner-row .short{display:inline}}
+.have-add{display:flex;gap:8px}
+.have-add input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);min-height:44px}
+.have-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.have-list button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 12px}
+.have-list strong{font-family:var(--f-display);font-weight:600;font-size:1.05rem;line-height:1.2}
+.have-all{color:var(--accent);font-weight:600}
