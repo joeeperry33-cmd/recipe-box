@@ -1,0 +1,38 @@
+Pass The Spoon is the easy way to keep every recipe you love in one place and share them with the people you cook for. Grandma's handwritten cards, the cookbook page with the splatters, the link a friend texted you: get them all into one recipe box in seconds, then pass them along with a tap.
+
+STORE EVERY RECIPE IN ONE PLACE
+• One tidy recipe box on your phone and on the web at passthespoon.app, with the same account.
+• Recipes are sorted into categories automatically, with ingredients and steps laid out clearly.
+• Search by name or ingredient, filter by category, and mark favorites so the best ones are easy to find.
+• Rate recipes and add notes, like "Grandma always brushed the top with egg".
+• Add a photo of the finished dish to any recipe.
+
+UPLOAD RECIPES THE EASY WAY
+• Snap a photo of a recipe card or cookbook page and AI types it up for you. Handwriting works too, and one recipe can span several photos.
+• Paste a link to a recipe website and get just the recipe, without the ads and the life story.
+• Import PDFs, Word documents, text files and pictures, or paste in text. Bring in lots of recipes at once.
+• Check what was read, fix anything, and save.
+• Free accounts include 50 AI recipe reads. You can always type recipes in by hand.
+
+SHARE RECIPES WITH FAMILY AND FRIENDS
+• Add friends and share one recipe or your whole recipe box.
+• Save any recipe a friend shares into your own box with one tap.
+• Ask a friend for that recipe you've been missing.
+• Send a recipe by link, email or text, even to people who don't have the app.
+• Post an "I made this" photo and see what your friends are cooking this week. Share your own posts to Facebook or Instagram.
+• Posts and shared recipes are only visible to friends you've accepted, and every post can be reported.
+
+PLAN MEALS AND SHOP
+• Ask the AI meal planner for ideas like "5 easy dinners" and it builds a week from your own recipes.
+• Turn the week into one shopping list sorted by grocery aisle, and download it as a PDF.
+
+COOK WITH EASE
+• Scale servings up or down, keep the screen on while you cook, and switch to big text.
+
+YOUR RECIPES STAY YOURS
+• Download all your recipes as a spreadsheet file any time.
+• Delete your account and everything in it from the app.
+
+AI features use Claude from Anthropic. The app asks your permission before using them the first time.
+
+Questions or ideas? Write to hello@passthespoon.app.
