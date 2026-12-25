@@ -62,7 +62,7 @@ export default function Library() {
       {theirs.length > 0 && (
         <div className="seg full" role="group" aria-label="Whose recipes">
           <button aria-pressed={whose === "mine"} onClick={() => { setWhose("mine"); setCat("All"); }}>Mine <span className="count">{mine.length}</span></button>
-          <button aria-pressed={whose === "friends"} onClick={() => { setWhose("friends"); setCat("All"); }}>From friends <span className="count">{theirs.length}</span></button>
+          <button aria-pressed={whose === "friends"} onClick={() => { setWhose("friends"); setCat("All"); }}><span className="long">From friends</span><span className="short">Friends</span> <span className="count">{theirs.length}</span></button>
         </div>
       )}
       {active > 0 && (
