@@ -261,6 +261,14 @@ nav.bottombar a[aria-current="page"] .bb-icon{filter:none;opacity:1}
 .roulette-banner:disabled{opacity:.5}
 .seg.full{display:flex;align-self:stretch}
 .seg.full>*{flex:1;justify-content:center}
+/* Mine / From friends on Recipes: always one slim line, even with big phone text and 3-digit counts.
+   On a narrow box "From friends" becomes "Friends", and then the text shrink a little rather than wrap. */
+.seg.full{container-type:inline-size}
+.seg.full>*{min-width:0;white-space:nowrap;padding:6px 10px;line-height:1.25}
+.seg.full .count{flex:none}
+.seg.full .short{display:none}
+@container (max-width:320px){.seg.full .long{display:none}.seg.full .short{display:inline}}
+@container (max-width:250px){.seg.full>*{font-size:.88rem;gap:4px;padding-inline:6px}}
 .seg a{border-radius:9px;padding:7px 14px;font-weight:700;color:var(--muted);display:flex;gap:6px;align-items:center;text-decoration:none}
 .seg a[aria-current="page"]{background:var(--ink);color:var(--bg)}
 .sheet-back{position:fixed;inset:0;z-index:50;background:rgba(15,20,18,.45);display:flex;align-items:center;justify-content:center;padding:16px}
