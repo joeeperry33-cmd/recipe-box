@@ -4,6 +4,7 @@ import DishPhoto from "../components/DishPhoto";
 import MadeIt from "../components/MadeIt";
 import { useEffect, useRef, useState } from "react";
 import { fmtQty, normUnit, recipeText, uid, unitFor, type Recipe } from "../lib/recipes";
+import { cardPathsFor } from "../lib/cards";
 import { supabase } from "../lib/supabase";
 import { nameOf, useStore } from "../lib/store";
 import { go } from "../App";
@@ -58,10 +59,18 @@ export default function RecipeView({ id }: { id: string }) {
   const failRef = useRef((m: string) => { s.toast(m); setAwake(false); });
   useWakeLock(awake, failRef.current);
 
+  // The original card photos: your own, a friend's recipe you can see, or (for a saved copy) the friend's original while you can still see it.
+  const cardPaths = cardPathsFor(r, s.recipeMap);
+  const cardKey = cardPaths.join("|");
   useEffect(() => {
-    if (!r || r.owner_id !== myId || !r.photo_paths?.length) { setPhotos([]); return; }
-    supabase.storage.from("recipe-photos").createSignedUrls(r.photo_paths, 3600).then(({ data }) => setPhotos((data ?? []).map((d) => d.signedUrl).filter(Boolean) as string[]));
-  }, [r, myId]);
+    if (!cardPaths.length) { setPhotos([]); return; }
+    let live = true;
+    supabase.storage.from("recipe-photos").createSignedUrls(cardPaths, 3600).then(({ data }) => {
+      if (live) setPhotos((data ?? []).map((d) => d.signedUrl).filter(Boolean) as string[]);
+    });
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cardKey]);
 
   // Escape closes the Share / More sheet.
   useEffect(() => {
@@ -156,6 +165,7 @@ export default function RecipeView({ id }: { id: string }) {
             {r.source && <span>From {r.source}</span>}
             {!mine && <span>Shared by {nameOf(s.people.get(r.owner_id))}</span>}
             {savedFrom && savedFrom.owner_id !== myId && <span>Saved from <a href={"#/r/" + savedFrom.id}>{nameOf(s.people.get(savedFrom.owner_id))}'s recipe</a></span>}
+            {photos.length > 0 && <span className="no-print"><button type="button" className="linkish" onClick={() => document.getElementById("original-card")?.scrollIntoView({ behavior: "smooth" })}>See original card</button></span>}
           </div>
           <div className="markrow no-print"><Stars recipeId={r.id} title={r.title} /><Heart recipeId={r.id} title={r.title} /></div>
           {r.tags?.length > 0 && <div className="chips">{r.tags.map((t) => <span className="tag" key={t}>{t}</span>)}</div>}
@@ -263,7 +273,7 @@ export default function RecipeView({ id }: { id: string }) {
         </div>
         {r.notes && <div className="notes"><span className="label">Notes</span><p style={{ margin: 0 }}>{r.notes}</p></div>}
         {photos.length > 0 && (
-          <div className="notes no-print"><span className="label">Original card</span>
+          <div className="notes no-print" id="original-card"><span className="label">Original card</span>
             <div className="thumbs left">{photos.map((u, i) => <a key={i} href={u} target="_blank" rel="noreferrer"><img src={u} alt={`Original photo ${i + 1}`} /></a>)}</div>
           </div>
         )}
