@@ -11,7 +11,7 @@ export const creditFor = (source: string | null | undefined, sharedBy: string) =
 /**
  * Save a copy of a friend's recipe into your own box.
  * The dish photo is copied into your own folder, so it stays even if your friend changes or removes theirs.
- * The original card scans stay private to the person who added them, so they aren't copied.
+ * The original card scans aren't copied: the copy shows the friend's card for as long as you can still see their recipe.
  */
 export async function saveCopy(fields: Partial<Recipe> & { title: string }, originalId: string, sharedBy: string, myId: string): Promise<Recipe | null> {
   const { id: _i, owner_id: _o, created_at: _c, updated_at: _u, copied_from: _f, photo_paths: _p, dish_photo, ...rest } = fields;
