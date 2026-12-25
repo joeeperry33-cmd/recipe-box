@@ -22,7 +22,7 @@ async function errorText(e: unknown): Promise<string> {
 
 type AiRecipe = Parameters<typeof cleanAiRecipe>[0];
 type ReaderOut = { recipe?: AiRecipe; recipes?: AiRecipe[]; more?: boolean; limit_reached?: boolean; error?: string };
-type Batch = { items: { d: Draft; on: boolean; from?: string }[]; more: boolean; req: Record<string, unknown> | null; next: number; failed?: string[] };
+type Batch = { items: { d: Draft; on: boolean; from?: string }[]; more: boolean; req: Record<string, unknown> | null; next: number; failed?: string[]; notRead?: string[]; stopped?: string; restored?: boolean };
 const MAX_BULK = 60; // files per bulk import
 // Folder picking works in desktop browsers and Android Chrome, not on iPhone.
 const canPickFolder = typeof document !== "undefined" && "webkitdirectory" in document.createElement("input") && !/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -66,6 +66,23 @@ function useScreenOn(on: boolean) {
   }, [on]);
 }
 
+/** Recipes that were read but not saved yet live on the phone, so closing the app or switching tabs
+ *  doesn't lose them. They stay until they're saved or the person cancels. */
+const keptKey = (me: string) => `unsavedImport:${me}`;
+function loadKept(me: string): Batch | null {
+  try {
+    const b = JSON.parse(localStorage.getItem(keptKey(me)) ?? "null") as Batch | null;
+    return b?.items?.length ? { ...b, req: null, more: false, restored: true } : null;
+  } catch { return null; }
+}
+function keep(me: string, b: Batch | null) {
+  try {
+    // The request (which can hold a whole PDF) isn't kept; only what was read.
+    if (b?.items.length) localStorage.setItem(keptKey(me), JSON.stringify({ ...b, req: null, restored: undefined }));
+    else localStorage.removeItem(keptKey(me));
+  } catch { /* storage full or blocked: the list still shows for now */ }
+}
+
 type Waiting = { id: string; recipe: AiRecipe & { recipes?: AiRecipe[] }; photo_paths: string[] };
 
 export default function AddRecipe() {
@@ -81,7 +98,8 @@ export default function AddRecipe() {
   const [over, setOver] = useState(false);
   const [waiting, setWaiting] = useState<Waiting[]>([]);
   const [where, setWhere] = useState<"photo" | "url" | "file" | "text">("photo");
-  const [batch, setBatch] = useState<Batch | null>(null);
+  const [batch, setBatchRaw] = useState<Batch | null>(() => loadKept(myId));
+  const setBatch = (b: Batch | null) => { keep(myId, b); setBatchRaw(b); };
   const [reviewing, setReviewing] = useState<number | null>(null); // which batch item is open in the form
   const [saving, setSaving] = useState(false);
   const [allowance, setAllowance] = useState<AiAllowance | null>(null);
@@ -151,9 +169,13 @@ export default function AddRecipe() {
     if (!files.length) { setWhere("file"); setErr("No recipe files were found there. Use PDFs, Word (.docx), text files or photos."); return; }
     setWhere("file"); setErr(""); stopRef.current = false;
     const items: Batch["items"] = []; const failed: string[] = [];
+    let stopped = ""; let stoppedAt = files.length;
+    // Keep what's been read so far, so nothing is lost if the app closes partway through.
+    const keepSoFar = () => keep(myId, items.length ? { items, more: false, req: null, next: 0, failed } : null);
     try {
       for (let i = 0; i < files.length && !stopRef.current; i++) {
         const f = files[i];
+        stoppedAt = i + 1;
         setBusy(`Reading ${i + 1} of ${files.length}: ${f.name}… ${items.length} recipe${items.length === 1 ? "" : "s"} found so far. Keep the app open.`);
         let req: Record<string, unknown>; let paths: string[] = [];
         const got = await readRecipeFile(f);
@@ -173,23 +195,33 @@ export default function AddRecipe() {
         for (let round = 0; round < 5 && !stopRef.current; round++) {
           const out = await runReader(skip ? { ...req, skip } : req, round === 0 ? paths : []);
           if (!out.recipe) {
-            if (!skip) { failed.push(`${f.name}: ${out.error ?? "couldn't be read."}`); if (paths.length) supabase.storage.from("recipe-photos").remove(paths); }
-            if (out.error && /today/.test(out.error)) { stopRef.current = true; failed.push(limitNote); } // hit the daily limit
-            if (isAllUsed(out.error)) stopRef.current = true; // no free AI reads left
+            const limited = !!out.error && (/today/.test(out.error) || isAllUsed(out.error));
+            if (!skip && paths.length) supabase.storage.from("recipe-photos").remove(paths);
+            if (limited) { // hit the daily limit or ran out of free reads: this file and the rest weren't read
+              stopRef.current = true; stopped = /today/.test(out.error!) ? `You reached today's limit for AI recipe reads. ${limitNote}` : out.error!;
+              if (!skip) stoppedAt = i;
+            } else if (!skip) failed.push(`${f.name}: ${out.error ?? "couldn't be read."}`);
             break;
           }
           const list = out.recipes ?? [out.recipe];
           list.forEach((r, j) => items.push({ d: { ...cleanAiRecipe(r), photo_paths: round === 0 && j === 0 ? paths : [] }, on: true, from: f.name }));
           skip += list.length;
-          if (out.limit_reached) { stopRef.current = true; failed.push("That used your last free AI recipe reads."); }
+          keepSoFar();
+          if (out.limit_reached) { stopRef.current = true; stopped = "That used your last free AI recipe reads."; }
           if (!out.more) break;
         }
       }
     } finally { setBusy(""); }
-    if (stopRef.current && files.length) failed.push("Stopped before the rest of the files were read.");
-    if (!items.length) { setErr(failed.length ? "Nothing could be read. " + failed.slice(0, 3).join(" ") : "No recipes were found."); return; }
+    const notRead = stopRef.current ? files.slice(stoppedAt).map((f) => f.name) : [];
+    if (stopRef.current && !stopped && notRead.length) stopped = "You stopped the import.";
     refreshAllowance();
-    setBatch({ items, more: false, req: null, next: 0, failed });
+    if (!items.length) {
+      keep(myId, null);
+      setErr(stopped ? `${stopped} Nothing was read yet, so pick the files again when you can.`
+        : failed.length ? "Nothing could be read. " + failed.slice(0, 3).join(" ") : "No recipes were found.");
+      return;
+    }
+    setBatch({ items, more: false, req: null, next: 0, failed, notRead, stopped });
   }
 
   async function importFiles(list: FileList) {
@@ -296,6 +328,11 @@ export default function AddRecipe() {
     return (
       <div className="section">
         <h2>{batch.items.length} recipe{batch.items.length === 1 ? "" : "s"} found</h2>
+        {batch.restored && <div className="notice">These were read earlier but haven't been saved yet. They stay here until you save them or tap Cancel.</div>}
+        {batch.stopped && (
+          <div className="notice warn">{batch.stopped} The {batch.items.length} recipe{batch.items.length === 1 ? "" : "s"} below {batch.items.length === 1 ? "was" : "were"} read and {batch.items.length === 1 ? "is" : "are"} ready to save.
+            {!!batch.notRead?.length && <> {batch.notRead.length} file{batch.notRead.length === 1 ? " wasn't" : "s weren't"} read yet; add {batch.notRead.length === 1 ? "it" : "them"} again later.</>}</div>
+        )}
         <div className="notice">Pick the ones to keep and save them all at once, or open one to check it first.</div>
         <div className="btns"><button className="btn small" onClick={() => setBatch({ ...batch, items: batch.items.map((x) => ({ ...x, on: !all })) })}>{all ? "Select none" : "Select all"}</button></div>
         <div className="card">
@@ -308,6 +345,10 @@ export default function AddRecipe() {
           ))}
           {!batch.items.length && <p className="muted">All saved so far.</p>}
         </div>
+        {!!batch.notRead?.length && (
+          <details className="notice"><summary>{batch.notRead.length} not read yet</summary>
+            <ul className="small" style={{ margin: "6px 0 0", paddingLeft: 18 }}>{batch.notRead.map((x, i) => <li key={i}>{x}</li>)}</ul></details>
+        )}
         {!!batch.failed?.length && (
           <details className="notice warn"><summary>{batch.failed.length} couldn't be read</summary>
             <ul className="small" style={{ margin: "6px 0 0", paddingLeft: 18 }}>{batch.failed.map((x, i) => <li key={i}>{x}</li>)}</ul></details>
