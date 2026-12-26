@@ -14,12 +14,16 @@
    <path d="M-13 20 C-11 60,-17 110,-27 165 C-31 190,-18 204,0 204 C18 204,31 190,27 165 C17 110,11 60,13 20 Z" fill="url(#m0a)"/>
    <ellipse cx="0" cy="-60" rx="66" ry="92" fill="url(#m0a)"/>
    <ellipse cx="0" cy="-62" rx="50" ry="72" fill="url(#m0b)"/>
-   <defs><radialGradient id="tomh" cx=".42" cy=".4" r=".7"><stop offset="0" stop-color="#e0452b"/><stop offset=".75" stop-color="#b52a17"/><stop offset="1" stop-color="#8a1e0f"/></radialGradient></defs>
-    <ellipse cx="-20" cy="-96" rx="9" ry="20" fill="#fff" opacity=".55" transform="rotate(12 -20 -96)"/>
-    <ellipse cx="2" cy="-44" rx="31" ry="38" fill="#9c5a08" opacity=".35"/>
-    <ellipse cx="0" cy="-46" rx="30" ry="37" fill="url(#tomh)"/>
-    <path d="M-7 -58 q7 -6 14 0" stroke="#3f7a2c" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-    <path d="M2 -34 q7 -6 14 0" stroke="#3f7a2c" stroke-width="4.5" fill="none" stroke-linecap="round" transform="rotate(40 9 -34)"/>
-    <ellipse cx="-12" cy="-60" rx="5" ry="10" fill="#fff" opacity=".5" transform="rotate(14 -12 -60)"/>
+   <defs><clipPath id="bowlclip"><ellipse cx="0" cy="-62" rx="50" ry="72"/></clipPath>
+      <linearGradient id="tomt" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#d63c24"/><stop offset=".6" stop-color="#b52a17"/><stop offset="1" stop-color="#8f2010"/></linearGradient></defs>
+    <g clip-path="url(#bowlclip)">
+      <path d="M-60 -150 L60 -150 L60 -66 C40 -60,30 -48,20 -52 C10 -56,6 -40,-4 -44 C-14 -48,-22 -58,-34 -54 C-44 -51,-52 -60,-60 -58 Z" fill="#8a1e0f" opacity=".35" transform="translate(2 3)"/>
+      <path d="M-60 -150 L60 -150 L60 -66 C40 -60,30 -48,20 -52 C10 -56,6 -40,-4 -44 C-14 -48,-22 -58,-34 -54 C-44 -51,-52 -60,-60 -58 Z" fill="url(#tomt)"/>
+      <path d="M-4 -44 C-6 -36,-2 -30,2 -32 C6 -34,4 -40,2 -45 Z" fill="#b52a17"/>
+    </g>
+    <path d="M-8 -98 q7 -6 14 0" stroke="#3f7a2c" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+    <path d="M12 -78 q6 -5 12 0" stroke="#3f7a2c" stroke-width="4" fill="none" stroke-linecap="round" transform="rotate(35 18 -78)"/>
+    <ellipse cx="-22" cy="-100" rx="7" ry="17" fill="#fff" opacity=".5" transform="rotate(12 -22 -100)"/>
+    <ellipse cx="-14" cy="-30" rx="6" ry="14" fill="#fff" opacity=".45" transform="rotate(10 -14 -30)"/>
    <ellipse cx="-10" cy="150" rx="5" ry="34" fill="#fff" opacity=".45" transform="rotate(8 -10 150)"/>
   </g></g></g></svg>
