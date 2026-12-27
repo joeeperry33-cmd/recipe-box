@@ -36,7 +36,7 @@ export default function UseWhatIHave({ pool, className }: { pool: Recipe[]; clas
   return (
     <>
       <button className={className} onClick={() => setOpen(true)}>
-        <span aria-hidden="true">🧺</span><span className="long">Use what I have</span><span className="short">What I have</span>
+        <span aria-hidden="true" className="have-icon">🧺</span><span>Use what I have</span>
       </button>
       {open && (
         <div className="sheet-back" onClick={() => setOpen(false)}>

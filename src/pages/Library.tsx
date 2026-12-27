@@ -75,7 +75,7 @@ export default function Library() {
       )}
       {pool.length > 1 && (
         <div className="dinner-row">
-          <Roulette pool={cat === "All" && !favOnly && !q.trim() ? pool : shown} className="roulette-banner"
+          <Roulette pool={cat === "All" && !favOnly && !q.trim() ? pool : shown} className="roulette-banner spin-btn"
             label={<><span aria-hidden="true">🎲</span><span className="long">Spin for dinner</span><span className="short">Spin</span></>} />
           <UseWhatIHave pool={pool} className="roulette-banner" />
         </div>
