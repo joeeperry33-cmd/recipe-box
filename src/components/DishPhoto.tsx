@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 import { supabase } from "../lib/supabase";
 import { photoToJpeg } from "../lib/images";
 import { uid } from "../lib/recipes";
@@ -11,7 +11,17 @@ export default function DishPhoto({ recipeId, path, canEdit, userId, title, onCh
 }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [asking, setAsking] = useState(false);
   const inputId = "dish-" + recipeId;
+
+  // Escape closes the "Take or choose" sheet.
+  useEffect(() => {
+    if (!asking) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setAsking(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [asking]);
+  const open = (id: string) => { document.getElementById(id)?.click(); setAsking(false); };
 
   async function pick(f: File) {
     setBusy(true); setErr("");
@@ -46,14 +56,26 @@ export default function DishPhoto({ recipeId, path, canEdit, userId, title, onCh
 
   if (!path) return canEdit ? (
     <div className="dish-none no-print">
-      <div className={"dish-add" + (busy ? " disabled" : "")}>
+      {/* One slim line; tapping it asks whether to take a new photo or choose one. */}
+      <button type="button" className="dish-add" disabled={busy} onClick={() => setAsking(true)} aria-haspopup="dialog">
         <span aria-hidden="true" className="dish-icon">📷</span>
-        <span className="dish-add-text"><strong>{busy ? "Adding photo…" : "Add a photo of the dish"}</strong><br /><span className="muted small">Show what it looks like when it's made</span></span>
-        <span className="btns">
-          <label htmlFor={inputId + "-cam"} className="btn small primary">Take a photo</label>
-          <label htmlFor={inputId} className="btn small">Choose a photo</label>
-        </span>
-      </div>
+        <span className="dish-add-text">{busy ? "Adding photo…" : "Add a photo of the dish"}</span>
+        <span aria-hidden="true" className="dish-plus">+</span>
+      </button>
+      {asking && (
+        <div className="sheet-back" onClick={() => setAsking(false)}>
+          <div className="sheet" role="dialog" aria-modal="true" aria-labelledby={inputId + "-title"} onClick={(e) => e.stopPropagation()}>
+            <div className="sheet-head">
+              <h2 id={inputId + "-title"}>Add a photo of the dish</h2>
+              <button className="btn ghost small" onClick={() => setAsking(false)} aria-label="Close">✕</button>
+            </div>
+            <div className="menu-list">
+              <button onClick={() => open(inputId + "-cam")}>Take a photo<small>Use your camera now</small></button>
+              <button onClick={() => open(inputId)}>Choose a photo<small>Pick one you already took</small></button>
+            </div>
+          </div>
+        </div>
+      )}
       {input}
       {err && <div className="notice warn">{err}</div>}
     </div>

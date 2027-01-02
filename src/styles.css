@@ -288,10 +288,11 @@ nav.bottombar a[aria-current="page"] .bb-icon{filter:none;opacity:1}
 .dish figcaption{position:absolute;right:10px;bottom:10px;left:10px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 .dish figcaption .btn{background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .dish-none{margin:0 0 14px}
-.dish-add{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:16px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;color:var(--ink)}
-.dish-add-text{flex:1;min-width:180px}
-.dish-add.disabled{opacity:.6;pointer-events:none}
-.dish-icon{font-size:1.8rem}
+.dish-add{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:2px dashed var(--line);border-radius:14px;background:transparent;cursor:pointer;color:var(--ink);font:inherit;text-align:left}
+.dish-add-text{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dish-add:disabled{opacity:.6;cursor:default}
+.dish-icon{font-size:1.25rem;line-height:1}
+.dish-plus{font-size:1.4rem;line-height:1;color:var(--mustard)}
 .rcard-photo{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 @media print{.dish img{max-height:260px}}
 .ai-plan .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
