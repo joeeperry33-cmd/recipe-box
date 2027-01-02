@@ -2,7 +2,7 @@
 const KEY = "aiConsent.v1";
 
 export const AI_CONSENT_TEXT =
-  "Recipe reading and meal planning use Claude, an AI service from Anthropic.\n\n" +
+  "Recipe reading, kitchen photo scans and meal planning use Claude, an AI service from Anthropic.\n\n" +
   "When you use them, the photos, text or links you give it, and the recipe titles and ingredients it needs, are sent to Anthropic to get an answer. " +
   "They are not used to train the AI.\n\nAllow this?";
 
